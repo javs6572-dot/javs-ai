@@ -840,6 +840,42 @@
         "- 기본 동봉 : USB A to B 1.5M, USB C to A 1M(OTG·FW Update용) (Page 13).",
         "(참조링크: https://cafe.naver.com/javsaudio/20221)"
       ]
+    },
+    {
+      match: ["javs link", "link3", "i2s"],
+      answer: [
+        "[대표님 공식 답변 누적] OreUm-U · TamRa I2S(JAVS LINK) 연결 확인",
+        "- OreUm과 TamRa의 I2S 설정이 모두 JAVS LINK로 설정되어 있는지 각 기기 액정에서 확인해 보십시요.",
+        "(참조링크: https://cafe.naver.com/javsaudio/19841)"
+      ]
+    },
+    {
+      match: ["4.4", "4.4mm", "흔들면", "끊김", "헐겁"],
+      answer: [
+        "[JAVS 카페 공식 답변 누적] 4.4mm 단자 흔들림·끊김 문의",
+        "- 4.4mm 암단자는 소니 특허로 표준규격이 정해져 있지만, 숫단자는 대부분 중국 제조 제품으로 표준규격 없이 홀 파임 오차가 제각각입니다.",
+        "- 어떤 단자에 맞추면 다른 단자에서 끊기거나 헐거울 수 있는 4.4mm 단자의 태생적인 문제로, 기기 자체 불량이 아닐 수 있습니다.",
+        "(참조링크: https://cafe.naver.com/javsaudio/20249)"
+      ]
+    },
+    {
+      match: ["빨간불", "충전", "클린파워lt", "cleanpower lt"],
+      answer: [
+        "[JAVS 카페 공식 답변 누적] CleanPower LT 빨간불에서 충전이 안 올라갈 때",
+        "- 배터리 점검 결과가 정상인데도 빨간불에서 충전이 더 올라가지 않는다면 충전 어댑터 불량일 가능성이 높습니다.",
+        "(참조링크: https://cafe.naver.com/javsaudio/20247)"
+      ]
+    },
+    {
+      match: ["x5-ddc", "x5 ddc", "갑자기 소리", "토글스위치", "단독모드"],
+      answer: [
+        "[JAVS 카페 공식 답변 누적] X5-DDC ↔ TamRa 갑작스러운 무음 점검 순서",
+        "1) X5-DDC 왼쪽 3단 토글스위치가 USB B로 선택되어 있는지 확인해 주세요.",
+        "2) X5-DDC 클럭제네레이터를 x1으로 변경했을 때 TamRa의 입력 샘플레이트 값이 바뀌는지 확인해 주세요. (값이 바뀌면 디지털 입력까지는 정상이며 TamRa 아날로그단 이후 문제입니다.)",
+        "3) 음악 전용 드라이버가 아닌 유튜브·영화·게임은 윈도우 제어판/소리설정/고급에서 24bit 192kHz 이하로 낮추고 단독모드 체크를 해제해 주세요.",
+        "4) 위 점검 후에도 무음이면 TamRa 어댑터를 빼고 약 5분 뒤 다시 연결해 테스트하시고, 지속되면 본사로 AS 신청을 해 주세요.",
+        "(참조링크: https://cafe.naver.com/javsaudio/20246)"
+      ]
     }
   ];
 
@@ -861,14 +897,28 @@
     return list;
   }
 
+  function normMatchText(s) {
+    return (s || "")
+      .toLowerCase()
+      .replace(/[()[\]{}.,!?·:/\\\-_]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
   function findCustomDbMatch(prod, questionText) {
-    const q = (questionText || "").trim().toLowerCase();
-    if (!q || q === "(문의 내용 미입력)") return null;
+    const qNorm = normMatchText(questionText);
+    if (!qNorm || qNorm === "문의 내용 미입력") return null;
+    const qTokens = Array.from(new Set(qNorm.split(" ").filter((t) => t.length >= 2)));
     const list = loadCustomDb();
     return list.find((item) => {
       const sameProd = !item.product || item.product === prod || item.product === "Audio 일반문의";
-      const iq = (item.question || "").trim().toLowerCase();
-      return sameProd && iq && (iq.includes(q) || q.includes(iq));
+      const iqNorm = normMatchText(item.question);
+      if (!sameProd || !iqNorm) return false;
+      if (iqNorm.includes(qNorm) || qNorm.includes(iqNorm)) return true;
+      if (!qTokens.length) return false;
+      const iqTokens = new Set(iqNorm.split(" ").filter((t) => t.length >= 2));
+      const overlap = qTokens.filter((t) => iqTokens.has(t)).length;
+      return overlap >= 2 && overlap / qTokens.length >= 0.6;
     }) || null;
   }
 
