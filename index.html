@@ -367,7 +367,9 @@
       <textarea id="extraAnswerInput" placeholder="직접 보충·교정하실 답변을 적어 주세요. 저장하면 비슷한 문의 때 자동으로 반영됩니다."></textarea>
       <div class="actions" style="margin-top:8px">
         <button type="button" class="btn-main" id="saveExtraAnswerBtn" style="background:var(--accent);color:#111">추가 답변 DB 저장</button>
+        <button type="button" class="btn-sub" id="cancelEditExtraBtn" style="display:none">수정 취소</button>
       </div>
+      <div id="customDbList" style="margin-top:10px;display:flex;flex-direction:column;gap:6px"></div>
     </div>
     <div class="as-row" style="flex-wrap:wrap;gap:10px">
       <span><strong>AS 신청 · 유선 문의</strong> (031-291-8130)</span>
@@ -855,6 +857,7 @@
     list.sort((a, b) => (b.id > a.id ? 1 : -1));
     const el = $("customDbCount");
     if (el) el.textContent = `저장 ${list.length}건`;
+    renderCustomDbList(list);
     return list;
   }
 
@@ -1374,15 +1377,108 @@
     showStatus(`상담 기록 ${keys.length}건을 모두 삭제했어요.`);
   });
 
+  let editingCustomDbId = null;
+
+  function renderCustomDbList(list) {
+    const box = $("customDbList");
+    if (!box) return;
+    box.innerHTML = "";
+    list.forEach((item) => {
+      const row = document.createElement("div");
+      row.style.cssText = "padding:8px 10px;border-radius:10px;background:#fff;border:1px solid rgba(0,0,0,0.08);font-size:12px;line-height:1.45";
+      const head = document.createElement("div");
+      head.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px";
+      const meta = document.createElement("strong");
+      meta.textContent = `[${item.product || "전체"}] ${(item.question || "").slice(0, 26)}`;
+      const btns = document.createElement("div");
+      btns.style.cssText = "display:flex;gap:4px";
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.textContent = "수정";
+      editBtn.style.cssText = "border:1px solid rgba(0,0,0,0.18);background:#fff;color:#111;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer";
+      editBtn.addEventListener("click", () => {
+        editingCustomDbId = item.id;
+        $("extraAnswerInput").value = item.answer || "";
+        $("extraAnswerInput").focus();
+        $("saveExtraAnswerBtn").textContent = "수정 내용 저장";
+        $("cancelEditExtraBtn").style.display = "inline-flex";
+        showStatus("수정할 내용을 고친 뒤 [수정 내용 저장]을 눌러 주세요.");
+      });
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.textContent = "삭제";
+      delBtn.style.cssText = "border:1px solid rgba(200,50,50,0.28);background:#fff;color:#c0392b;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer";
+      delBtn.addEventListener("click", () => {
+        try { localStorage.removeItem(item.id); } catch (e) {}
+        if (editingCustomDbId === item.id) {
+          editingCustomDbId = null;
+          $("extraAnswerInput").value = "";
+          $("saveExtraAnswerBtn").textContent = "추가 답변 DB 저장";
+          $("cancelEditExtraBtn").style.display = "none";
+        }
+        loadCustomDb();
+        showStatus("저장된 추가 답변을 삭제했어요.");
+      });
+      btns.appendChild(editBtn);
+      btns.appendChild(delBtn);
+      head.appendChild(meta);
+      head.appendChild(btns);
+      const body = document.createElement("div");
+      body.style.cssText = "color:#333;white-space:pre-wrap;word-break:break-word";
+      body.textContent = item.answer || "";
+      row.appendChild(head);
+      row.appendChild(body);
+      box.appendChild(row);
+    });
+  }
+
+  $("cancelEditExtraBtn").addEventListener("click", () => {
+    editingCustomDbId = null;
+    $("extraAnswerInput").value = "";
+    $("saveExtraAnswerBtn").textContent = "추가 답변 DB 저장";
+    $("cancelEditExtraBtn").style.display = "none";
+    showStatus("수정을 취소했어요.");
+  });
+
   $("saveExtraAnswerBtn").addEventListener("click", () => {
     const ans = ($("extraAnswerInput").value || "").trim();
     if (!ans) {
       showStatus("저장할 추가 답변 내용을 입력해 주세요.");
       return;
     }
+    const ts = new Date().toLocaleString("ko-KR", { hour12: false }).slice(0, 16);
+    if (editingCustomDbId) {
+      let prev = {};
+      try { prev = JSON.parse(localStorage.getItem(editingCustomDbId) || "{}") || {}; } catch (e) {}
+      const updated = {
+        id: editingCustomDbId,
+        product: prev.product || getProduct(),
+        question: prev.question || (qaTurns.length ? qaTurns[qaTurns.length - 1].q : (questionEl.value.trim() || "일반 문의")),
+        answer: ans,
+        ts: ts + " 수정"
+      };
+      try { localStorage.setItem(editingCustomDbId, JSON.stringify(updated)); } catch (e) {}
+      if (qaTurns.length) {
+        const lastIdx = qaTurns.length - 1;
+        const marker = new RegExp(`\\[대표님 추가 답변[^\\]]*\\]\\n${(prev.answer || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`);
+        if (prev.answer && marker.test(qaTurns[lastIdx].a)) {
+          qaTurns[lastIdx].a = qaTurns[lastIdx].a.replace(marker, `[대표님 추가 답변 · ${updated.ts}]\n${ans}`);
+        } else {
+          qaTurns[lastIdx].a += `\n\n[대표님 추가 답변 · ${updated.ts}]\n${ans}`;
+        }
+        renderResult();
+        saveHistory(buildHeaderText(), buildFullTranscript());
+      }
+      editingCustomDbId = null;
+      $("saveExtraAnswerBtn").textContent = "추가 답변 DB 저장";
+      $("cancelEditExtraBtn").style.display = "none";
+      $("extraAnswerInput").value = "";
+      loadCustomDb();
+      showStatus("추가 답변을 수정해 DB에 저장했어요!");
+      return;
+    }
     const prod = getProduct();
     const lastQ = qaTurns.length ? qaTurns[qaTurns.length - 1].q : (questionEl.value.trim() || "일반 문의");
-    const ts = new Date().toLocaleString("ko-KR", { hour12: false }).slice(0, 16);
     const id = "javs_ai_custom_db_" + Date.now();
     try {
       localStorage.setItem(id, JSON.stringify({ id, product: prod, question: lastQ, answer: ans, ts }));
@@ -1394,7 +1490,7 @@
     }
     $("extraAnswerInput").value = "";
     loadCustomDb();
-    showStatus("추가 답변을 DB에 저장했어요! 앞으로 비슷한 문의에 자동 반영돼요.");
+    showStatus("추가 답변을 DB에 저장했어요! 아래 목록에서 언제든 수정·삭제할 수 있어요.");
   });
 
   loadCustomDb();
