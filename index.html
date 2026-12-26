@@ -729,6 +729,90 @@
     ]
   };
 
+  const CAFE_FAQ_DB = [
+    {
+      match: ["oreum-st", "oreum st", "오름st", "오름 st"],
+      answer: [
+        "[JAVS 카페 공식 답변 누적] OreUm-ST 출시 현황",
+        "- 개발은 완료되었으나 스트리밍 모듈 라이선스 비용 협의 문제로 출시가 임시 보류 상태입니다. (인증 진행 중 단계가 아니며, 협의 결과에 따라 모듈 변경 재개발 가능성이 있습니다.)",
+        "- 참조링크 : https://cafe.naver.com/javsaudio/20130"
+      ]
+    },
+    {
+      match: ["dfu", "느낌표", "jineung elecom dfu", "driver.zip"],
+      answer: [
+        "[JAVS 카페 공식 답변 누적] DFU 드라이버 느낌표 해결",
+        "1) 오디오용 USB 케이블을 분리하고 다른 USB 포트로 옮겨 연결해 주세요.",
+        "2) 공지 12082의 Driver.zip을 관리자 모드로 재설치하거나, 장치관리자에서 드라이버 폴더를 직접 지정해 주세요.",
+        "3) 펌웨어 업데이트는 USB-C 단자 전용이며, USB-B는 오디오 재생 전용입니다.",
+        "- 참조링크 : https://cafe.naver.com/javsaudio/12082"
+      ]
+    },
+    {
+      match: ["1702", "1862", "1704", "9039", "4499", "1792", "1795", "모듈 성향", "모듈 비교", "모듈 음색", "r2r"],
+      answer: [
+        "[JAVS 카페 공식 답변 누적] 교체형 DAC 모듈 소리 성향 비교",
+        "- ES9039(듀얼/싱글) : 중립적이고 밸런스 잡힌 기준점",
+        "- AK4499EX : 깨끗하고 경쾌한 현대적 음색",
+        "- PCM1792A / PCM1795 : 차분하고 단정한 성향",
+        "- PCM1702 R2R : 촉촉·묵직·두툼한 진공관식 배음",
+        "- AD1862N R2R : 고역이 시원한 스튜디오 질감 (AD1862N+OPA827, PCM1704 R2R은 해상도 보완)",
+        "- 참조링크 : https://cafe.naver.com/javsaudio/19131"
+      ]
+    },
+    {
+      match: ["블루투스", "bt erase", "페어링", "ldac", "aptx"],
+      answer: [
+        "[JAVS 카페 공식 답변 누적] J-DDC 블루투스·페어링 안내",
+        "- 지원 코덱 : PCM 24bit/96kHz, AAC / SBC / aptX / LDAC (aptX HD·Adaptive·Lossless 미지원) (Page 2, Page 16)",
+        "- 페어링 : 버튼을 3~5초 눌러 30초간 유지해 연결해 주세요 (Page 14~15).",
+        "- 연결 안 될 때 : BT Erase → 전원 5초 끄기 → 재페어링 순서로 시도해 주세요 (FAQ 19134).",
+        "- 참조링크 : https://cafe.naver.com/javsaudio/19134"
+      ]
+    },
+    {
+      match: ["먹통", "리셋", "reset", "펌웨어 복귀", "인산철", "24시간"],
+      answer: [
+        "[JAVS 카페 공식 답변 누적] J-DDC 전원·리셋·배터리 안내",
+        "- 전면 왼쪽 POWER / INPUT SELECT 노브 : 1~2초 누름(전원 ON/OFF), 5초 이상 누름(Firmware Reset / 기존 펌웨어 복귀) (Page 2, Page 15).",
+        "- 내장 인산철 배터리 : 6V 12A(72W), 완충 시 약 24~26시간 사용 (Page 17).",
+        "- USB-C 단자는 펌웨어 업데이트 전용이며 음원 재생에는 사용하지 않습니다 (Page 16)."
+      ]
+    },
+    {
+      match: ["p32", "d32", "권장 설정", "연결 설정", "javs output mode", "dsd->dop", "19841"],
+      answer: [
+        "[JAVS 카페 공식 답변 누적] OreUm-U ↔ TamRa DAC 연결 권장 설정",
+        "- I2S(HDMI) : 1. PCM 32BIT(P32) / OreUm-U(SPDIF Output BITs→32Bit, DSD Output→DSD-PCM, I2S Output Mode→JAVS Output Mode) / TamRa(I2S Format→Javs Link) → 32bit·Native DSD512",
+        "- 동축/광(COAX/OPT) : 3. DOP 32BIT(D32) / OreUm-U(SPDIF DSD Output→DSD->DOP) → 동축 최대 768kHz·DoP256, 광 최대 192kHz·DSD64(DoP64)",
+        "- 참조링크 : https://cafe.naver.com/javsaudio/19841"
+      ]
+    },
+    {
+      match: ["mqa"],
+      answer: [
+        "[JAVS 카페 공식 답변 누적] MQA 풀디코딩 지원 안내",
+        "- OreUm-U도 XMOS 펌웨어를 MQA용으로 변경하면 J-DDC와 동일하게 풀디코딩이 가능합니다.",
+        "- 참조링크 : https://cafe.naver.com/javsaudio/20187"
+      ]
+    },
+    {
+      match: ["x6-dac", "x6 dac"],
+      answer: [
+        "[공식 수입사 자료 누적] X6-DAC Femto I2S 입력",
+        "- JAVS LINK 3 입력 : 최대 32bit/384kHz, DSD Native 256 / DoP 256 (참조: zionote.com)"
+      ]
+    },
+    {
+      match: ["usb-c", "usb c", "c타입", "m4", "맥미니"],
+      answer: [
+        "[JAVS 카페 공식 답변 누적] TamRa DAC USB 단자·동봉 케이블",
+        "- 후면 USB 3.0 B Type·USB 2.0 A Type이 음원 입력 전용이며, USB-C는 펌웨어 업데이트 전용으로 PC 음원 입력은 되지 않습니다 (Page 2).",
+        "- 기본 동봉 : USB A to B 1.5M, USB C to A 1M(OTG·FW Update용) (Page 13)."
+      ]
+    }
+  ];
+
   function buildAnswerBody(questionText) {
     const prod = getProduct();
     const src = sourceEl.value.trim();
@@ -740,6 +824,10 @@
     }
 
     const lines = [];
+    const cafeHit = CAFE_FAQ_DB.find((item) => item.match.some((k) => lower.includes(k)));
+    if (cafeHit) {
+      lines.push(...cafeHit.answer, "");
+    }
     const manualLines = PRODUCT_MANUAL_DB[prod] || null;
     const isFuncQuery =
       lower.includes("기능문의") || lower.includes("기능") ||
