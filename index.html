@@ -624,6 +624,91 @@
     return blocked.some((k) => t.includes(k));
   }
 
+  const PRODUCT_MANUAL_DB = {
+    "OreUm-U": [
+      "[공식 매뉴얼·사양 기준] OreUm-U (USB DDC / 리클로킹·블루투스 확장 지원)",
+      "- 입력 : USB (PC·Mac·스마트폰 등) / (옵션) BT 모듈 장착 시 블루투스 입력",
+      "- 출력 : OPT(광), COAX(동축), I2S(HDMI / JAVS LINK)",
+      "- 특징 : 디지털 신호만 전송하는 DDC 기기입니다(아날로그 음성 출력 없음).",
+      "- 주의 : I2S는 표준 핀 배열이 없으므로 타사 DAC 연결 시 핀 배열 일치 여부를 꼭 확인해 주세요."
+    ],
+    "TamRa DAC": [
+      "[공식 매뉴얼·사양 기준] TamRa DAC (플래그십 모듈형 DAC / 헤드폰 앰프)",
+      "- 디지털 입력 : USB 3.0 B Type, USB 2.0 A Type, OPT(광), COAX(동축), I2S(JAVS Link)",
+      "- 아날로그 출력 : Line Out(RCA / XLR), 헤드폰(4.4mm 밸런스 / 6.35mm 언밸런스)",
+      "- 조작 : 우측 노브 1초 누름으로 MUTE 전환, USB C 포트 펌웨어 업데이트",
+      "- 확장 : 교체형 DAC 모듈·OP AMP 지원 (전원 분리 후 핀 1번 방향 확인)"
+    ],
+    "AreTe DAC": [
+      "[공식 매뉴얼·사양 기준] AreTe DAC (모듈형 레퍼런스 DAC)",
+      "- 디지털 입력 : USB, OPT(광), COAX(동축), I2S(JAVS Link)",
+      "- 아날로그 출력 : RCA(언밸런스), XLR(밸런스)",
+      "- 확장 : 교체형 DAC 모듈 및 OP AMP 교체 지원 (전원 분리 후 장착)"
+    ],
+    "AreTe HPA": [
+      "[공식 매뉴얼·사양 기준] AreTe HPA (헤드폰 앰프 / 프리앰프)",
+      "- 입력 : RCA (1~4Vrms), XLR (4~8Vrms)",
+      "- 출력 : 헤드폰(밸런스 10Vrms / 언밸런스 5Vrms, 최대 11W @16Ω), Pre Out(RCA 2.75Vrms / XLR 5.5Vrms)",
+      "- GAIN : 헤드폰단과 프리단에 함께 적용되는 출력 크기 조절",
+      "- IMP(출력 임피던스) : Lz 0.2Ω / Mz 32Ω / Hz 120Ω (3단계)",
+      "- Bass Impact : IMP 버튼을 길게 누르면 B1~B3 단계로 전환됩니다."
+    ],
+    "X5-DDC-Femto": [
+      "[공식 매뉴얼·사양 기준] X5-DDC-Femto (펨토 클럭 USB DDC)",
+      "- 입력 : USB (Windows / Mac / 스마트폰 / 리눅스·네트워크)",
+      "- 출력 : OPT(광), COAX(동축), I2S(HDMI), JAVS LINK",
+      "- 특징 : 전면 레버로 PCM/클럭 모드 전환. 디지털 신호 전용 기기로 아날로그 출력은 없습니다.",
+      "- 참고 : 윈도우 환경은 JAVS 공식 통합 드라이버 설치 후 사용합니다."
+    ],
+    "X5 DAC": [
+      "[공식 매뉴얼·사양 기준] X5 DAC (DAC / 헤드폰 출력)",
+      "- 디지털 입력 : USB, OPT(광), COAX(동축), I2S(JAVS Link)",
+      "- 아날로그 출력 : RCA, XLR, 헤드폰 출력",
+      "- 점검 포인트 : 입력 셀렉터·샘플레이트·케이블 재결합을 우선 확인해 주세요."
+    ],
+    "X5-HPA": [
+      "[공식 매뉴얼·사양 기준] X5-HPA (Class A 풀밸런스 헤드폰 앰프 / 프리앰프)",
+      "- 입력 : AUX(3.5mm), RCA(언밸런스), XLR(밸런스)",
+      "- 헤드폰 출력 : 3.5mm(언밸런스), 6.35mm(언밸런스), 4.4mm(밸런스), XLR 4pin(밸런스)",
+      "- 프리 아웃(PRE OUT) : RCA(언밸런스), XLR(밸런스) — 버튼으로 헤드폰 전용/동시 출력 전환",
+      "- 임피던스 매칭(IMP) : L(0.1Ω) / M(33Ω) / H(120Ω) 3단계 선택",
+      "- 볼륨(J-Volume) : Vxx(노브) / Rxx(리모컨, V00으로 두면 리모컨 모드 전환)",
+      "- 주의 : 밸런스(4pin·4.4mm) 2곳 또는 싱글(3.5mm·6.35mm) 2곳 동시 연결 금지(버퍼단 손상 위험), 4.4mm→언밸런스 변환젠더 사용 금지"
+    ],
+    "X70-DAC": [
+      "[공식 매뉴얼·사양 기준] X70-DAC / X70-DAC Femto (모듈형 DAC)",
+      "- 디지털 입력 : OPT(광), COAX(동축), I2S",
+      "- 아날로그 출력 : RCA, XLR",
+      "- 확장 : 교체형 DAC 모듈 및 OP AMP 교체 지원"
+    ],
+    "U-Clean / U-Clean Pro": [
+      "[공식 매뉴얼·사양 기준] U-Clean / U-Clean Pro (USB 전원·신호 클리너)",
+      "- 기능 : PC·소스기기와 DAC/DDC 사이에 연결해 USB 전원 노이즈를 줄여 줍니다.",
+      "- 점검 포인트 : PC 후면 USB 포트 직결(허브 제외) 및 케이블 교체 후 인식 여부를 확인해 주세요."
+    ],
+    "CleanPower LT": [
+      "[공식 매뉴얼·사양 기준] CleanPower LT (배터리 기반 저노이즈 전원 장치)",
+      "- 기능 : 배터리 구동으로 교류(AC) 전원 노이즈를 차단해 오디오 기기에 깨끗한 DC 전원을 공급합니다.",
+      "- 충전 점검 : 정품 어댑터 사용, 출력단 연결 기기 분리 후 벽면 콘센트 직결로 단독 충전을 확인해 주세요."
+    ],
+    "CleanPower 2": [
+      "[공식 매뉴얼·사양 기준] CleanPower 2 (오디오용 저노이즈 리니어/배터리 전원)",
+      "- 기능 : 다수의 오디오 기기에 안정적이고 낮은 노이즈의 DC 전원을 공급합니다.",
+      "- 점검 포인트 : 출력 전압 설정, 정품 케이블 결합, 멀티탭이 아닌 벽면 콘센트 직결을 확인해 주세요."
+    ],
+    "J-DDC": [
+      "[공식 매뉴얼·사양 기준] J-DDC (디지털-디지털 컨버터)",
+      "- 기능 : USB 등 디지털 입력 신호를 OPT(광)·COAX(동축)·I2S(HDMI) 디지털 신호로 변환·출력합니다.",
+      "- 특징 : 디지털 전용 기기이므로 아날로그 소리 출력은 없습니다."
+    ],
+    "케이블 / 액세서리": [
+      "[공식 안내 기준] JAVS 케이블·액세서리",
+      "- 권장 USB 케이블 : 본사 직판 AM to AM 1.5M 은도금 케이블",
+      `- 참조링크 : ${CABLE_URL}`,
+      `- 제품구매링크 : 5D5 마트 ${SHOP_URL}`
+    ]
+  };
+
   function buildAnswerBody(questionText) {
     const prod = getProduct();
     const src = sourceEl.value.trim();
@@ -635,11 +720,29 @@
     }
 
     const lines = [];
+    const manualLines = PRODUCT_MANUAL_DB[prod] || null;
+    const isFuncQuery =
+      lower.includes("기능문의") || lower.includes("기능") ||
+      lower.includes("스펙") || lower.includes("사양") ||
+      lower.includes("메뉴얼") || lower.includes("매뉴얼") ||
+      lower.includes("설명서") || lower.includes("단자") ||
+      lower.includes("특징") || lower.includes("입출력") ||
+      lower.includes("사용법");
     const isDdc = prod.toLowerCase().includes("ddc") || prod.toLowerCase().includes("oreum");
-    if (isDdc && (lower.includes("소리") || lower.includes("무음") || lower.includes("안나") || lower.includes("안 나"))) {
+
+    if (isFuncQuery) {
+      if (manualLines) {
+        lines.push(...manualLines);
+      } else {
+        lines.push(`${prod} 공식 기능·사양 안내입니다.`);
+        lines.push("1) 위 1번 제품 목록에서 정확한 모델명을 선택하시면 단자·스위치·주요 사양을 매뉴얼 기준으로 바로 안내해 드립니다.");
+        lines.push(`2) 공식 자료·최신 펌웨어/드라이버 확인 : ${CAFE_URL}`);
+        lines.push(`3) 제품구매링크 : 5D5 마트 ${SHOP_URL}`);
+      }
+    } else if (isDdc && (lower.includes("소리") || lower.includes("무음") || lower.includes("안나") || lower.includes("안 나"))) {
       lines.push("디지털은 소리(사인파)가 없습니다. 소리는 Analog 영역입니다.");
-      lines.push(`${prod}는 디지털 신호(USB→I2S/OPT/COAX)를 변환·전송하는 DDC 기기이므로, 소리가 나지 않으실 때는 뒷단에 연결된 DAC·앰프의 입력 선택과 볼륨, 아날로그 출력 상태를 함께 점검해 주시기 바랍니다.`);
-      lines.push("디지털 신호 전달 이상 여부가 의심되시면 사용 중인 DAC 모델명과 연결 케이블(OPT/COAX/I2S) 종류를 함께 알려 주세요.");
+      lines.push(`${prod}는 디지털 신호(USB→I2S/OPT/COAX)를 변환·전송하는 DDC 기기이므로, 소리가 나지 않으실 때는 뒷단에 연결된 DAC·앰프의 입력 선택과 볼륨, 아날로그 출력 상태를 먼저 점검해 주세요.`);
+      if (manualLines) lines.push("", ...manualLines);
     } else if (lower.includes("클럭")) {
       lines.push(`${prod} 클럭 제너레이터 작동 점검 안내입니다.`);
       lines.push("1) 전면 레버·스위치 설정 상태와 외부/내부 클럭 모드를 확인해 주세요.");
@@ -651,32 +754,54 @@
       lines.push("2) HDMI 케이블을 짧고 품질 좋은 케이블로 교체해 재결합해 보세요.");
       lines.push("3) PCM/DSD 샘플레이트 및 출력 모드 설정을 확인해 주세요.");
     } else if (lower.includes("opt") || lower.includes("광") || lower.includes("digital") || lower.includes("디지털")) {
-      lines.push(`${prod} 광(OPT)·디지털 입력 점검 안내입니다.`);
+      lines.push(`${prod} 광(OPT)·디지털 입출력 점검 안내입니다.`);
       lines.push("1) 광 케이블 단자 끝의 보호캡 제거 여부와 커넥터가 딸깍 소리가 나게 결합됐는지 확인해 주세요.");
       lines.push("2) 소스기기의 디지털 출력(PCM 2채널) 설정과 샘플레이트 지원 범위를 확인해 주세요.");
       lines.push("3) 다른 광/동축 케이블로 교차 테스트해 보세요.");
-    } else if (lower.includes("analog") || lower.includes("아날로그") || lower.includes("볼륨")) {
+    } else if (lower.includes("헤드폰") || lower.includes("4.4") || lower.includes("6.35") || lower.includes("3.5") || lower.includes("4pin")) {
+      lines.push(`${prod} 헤드폰 출력 점검 안내입니다.`);
+      lines.push("1) 입력 셀렉터·볼륨(Vxx/Rxx)·MUTE 해제 상태와 프리/헤드폰 출력 모드를 확인해 주세요.");
+      lines.push("2) 다른 단자(예: 3.5mm·6.35mm / 4.4mm·XLR 4pin) 또는 다른 케이블로 교차 테스트해 주세요.");
+      if (prod === "X5-HPA") {
+        lines.push("3) X5-HPA는 밸런스(4pin·4.4mm) 2곳 동시 사용이나 싱글(3.5mm·6.35mm) 2곳 동시 사용을 금지하며, 4.4mm→언밸런스 변환 젠더는 사용하지 마세요.");
+      } else {
+        lines.push("3) 임피던스(IMP)·게인(GAIN) 설정 변경 시에는 볼륨을 낮춘 뒤 전환해 주세요.");
+      }
+    } else if (lower.includes("analog") || lower.includes("아날로그") || lower.includes("볼륨") || lower.includes("pre out") || lower.includes("프리")) {
       lines.push(`${prod} 아날로그 입출력·볼륨 점검 안내입니다.`);
-      lines.push("1) 입력 셀렉터(RCA/XLR 등) 선택과 볼륨 노브·MUTE 상태를 확인해 주세요.");
-      lines.push("2) 좌/우 케이블 결선과 뒷단 앰프·헤드폰 단자 결합 상태를 확인해 주세요.");
-      lines.push("3) 잡음·편차가 특정 볼륨 구간에서만 발생하는지 체크해 주시면 정확한 진단에 도움이 됩니다.");
+      if (prod === "X5-HPA") {
+        lines.push("1) 입력 선택(AUX(3.5mm) / RCA / XLR)과 PRE OUT 버튼(헤드폰 전용 vs 동시 출력)을 확인해 주세요.");
+        lines.push("2) J-Volume 노브가 V00이면 리모컨(Rxx) 모드로 동작합니다. 볼륨을 올려 출력 여부를 확인해 주세요.");
+      } else {
+        lines.push("1) 입력 셀렉터(RCA/XLR/AUX 등) 선택과 볼륨 노브·MUTE 상태를 확인해 주세요.");
+        lines.push("2) 좌/우 케이블 결선과 뒷단 앰프·헤드폰 단자 결합 상태를 확인해 주세요.");
+      }
+      lines.push("3) 잡음·편차가 특정 볼륨 구간에서만 발생하는지 확인해 주세요.");
     } else if (lower.includes("op amp") || lower.includes("opamp") || lower.includes("모듈")) {
       lines.push(`${prod} OP AMP·모듈 교체 안내입니다.`);
       lines.push("1) 모듈 방향(핀 1번 마킹)이 반대로 꽂히지 않도록 전원 분리 후 작업해 주세요.");
       lines.push("2) 장착 전 핀 휘어짐과 소켓 밀착 상태를 확인해 주세요.");
       lines.push("3) 정밀 교체·음색 추천은 제품 사진과 함께 AS 신청 또는 유선 문의로 안내드리겠습니다.");
-    } else if (lower.includes("임피던스") || lower.includes("게인")) {
-      lines.push(`${prod} 헤드폰 임피던스·게인 설정 안내입니다.`);
-      lines.push("1) 사용 중인 헤드폰/이어폰의 임피던스(Ω)에 맞춰 출력 임피던스/게인 모드를 선택해 주세요.");
-      lines.push("2) 전환 시 볼륨을 먼저 낮춘 상태에서 변경하시기 바랍니다.");
+    } else if (lower.includes("임피던스") || lower.includes("게인") || lower.includes("bass")) {
+      lines.push(`${prod} 임피던스·게인 설정 안내입니다.`);
+      if (prod === "AreTe HPA") {
+        lines.push("1) IMP는 출력 임피던스(Lz 0.2Ω / Mz 32Ω / Hz 120Ω) 3단계 전환이며, 같은 버튼을 길게 누르면 Bass Impact(B1~B3)로 바뀝니다.");
+        lines.push("2) GAIN은 헤드폰단·프리단에 함께 적용되는 출력 크기 조절입니다.");
+      } else if (prod === "X5-HPA") {
+        lines.push("1) IMP는 출력 임피던스 L(0.1Ω) / M(33Ω) / H(120Ω) 3단계로, 고감도 이어폰에서 노이즈가 나면 M·H를 권장합니다.");
+        lines.push("2) INPUT GAIN은 x6dB/x12dB 선택이 가능하며, XLR 입력 상태에서 길게 누르면 그라운드 리프트(G)가 동작합니다.");
+      } else {
+        lines.push("1) 사용 중인 헤드폰/이어폰 임피던스(Ω)에 맞춰 출력 임피던스/게인 모드를 선택해 주세요.");
+      }
+      lines.push("- 전환 시에는 볼륨을 먼저 낮춘 상태에서 변경하시기 바랍니다.");
     } else if (lower.includes("소리") || lower.includes("무음") || lower.includes("안나") || lower.includes("안 나")) {
-      lines.push(`${prod}에서 갑자기 소리가 나지 않으실 때는 아래 순서로 점검해 보시면 원인 구분이 빠릅니다.`);
-      lines.push("1) 입력 선택(USB/I2S/OPT/COAX)과 볼륨, MUTE 해제 여부를 먼저 확인해 주세요.");
+      lines.push(`${prod}에서 소리가 나지 않으실 때는 아래 순서로 바로 점검해 보세요.`);
+      lines.push("1) 입력 선택(USB/I2S/OPT/COAX/AUX/RCA/XLR)과 볼륨, MUTE 해제 여부를 먼저 확인해 주세요.");
       lines.push("2) PC·소스기기 출력 장치가 해당 JAVS 기기로 선택돼 있는지와 재생 상태를 확인해 주세요.");
       lines.push("3) 가능하시면 헤드폰 출력으로 먼저 소리 여부를 확인해 앞단/뒷단 구간을 분리해 주세요.");
-      lines.push("4) 케이블(USB·광·동축·HDMI/I2S)을 재결합하거나 다른 케이블로 교차 테스트해 보세요.");
+      lines.push("4) 케이블을 재결합하거나 다른 케이블로 교차 테스트해 보세요.");
     } else if (lower.includes("충전") || lower.includes("배터리") || lower.includes("빨간불") || lower.includes("cleanpower") || lower.includes("어댑터")) {
-      lines.push(`${prod} 충전·전원 이상 문의 시 아래 사항을 먼저 확인해 주세요.`);
+      lines.push(`${prod} 충전·전원 이상 점검 안내입니다.`);
       lines.push("1) 함께 제공된 정품 충전 어댑터(정격 전압)와 케이블 사용 여부를 확인해 주세요.");
       lines.push("2) 출력단에 연결된 기기를 모두 분리한 상태에서 벽면 콘센트에 직결해 단독 충전을 확인해 주세요.");
       lines.push("3) 멀티탭·USB 허브를 거치면 전류 부족으로 완충 표시가 지연될 수 있습니다.");
@@ -691,10 +816,16 @@
       lines.push(`케이블 참조링크 : ${CABLE_URL}`);
       lines.push(`제품구매링크 : 5D5 마트 ${SHOP_URL}`);
     } else {
-      lines.push(`${prod} 관련 문의 내용을 잘 확인했습니다.`);
-      if (src) lines.push(`- 소스기기/OS : ${src}`);
-      if (down) lines.push(`- 뒷단 기기 : ${down}`);
-      lines.push("보다 정확한 안내를 위해 제품 전면·후면 연결 상태와 증상 재현 조건을 알려 주시면 확인 후 답변드리겠습니다.");
+      lines.push(`${prod} 문의에 대해 현재 매뉴얼·기본 점검 기준으로 먼저 안내드립니다.`);
+      if (manualLines) {
+        lines.push("", ...manualLines, "");
+      }
+      lines.push("- 전원·케이블 재결합과 입력/출력 선택·볼륨·MUTE 상태를 먼저 확인해 주세요.");
+      lines.push(`- 최신 펌웨어·드라이버 및 상세 자료 : ${CAFE_URL}`);
+      if (src || down) {
+        lines.push(`- 입력하신 환경 : ${[src, down].filter(Boolean).join(" / ")}`);
+      }
+      lines.push("위 점검으로 해결되지 않으시면 증상 사진·연결 기기명과 함께 아래 AS 신청 또는 유선 문의를 이용해 주세요.");
     }
     lines.push("");
     lines.push(AI_DISCLAIMER);
