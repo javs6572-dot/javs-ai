@@ -626,39 +626,44 @@
 
   const PRODUCT_MANUAL_DB = {
     "OreUm-U": [
-      "[공식 매뉴얼·사양 기준] OreUm-U (USB DDC / 리클로킹·블루투스 확장 지원)",
-      "- 입력 : USB (PC·Mac·스마트폰 등) / (옵션) BT 모듈 장착 시 블루투스 입력",
-      "- 출력 : OPT(광), COAX(동축), I2S(HDMI / JAVS LINK)",
-      "- 특징 : 디지털 신호만 전송하는 DDC 기기입니다(아날로그 음성 출력 없음).",
-      "- 주의 : I2S는 표준 핀 배열이 없으므로 타사 DAC 연결 시 핀 배열 일치 여부를 꼭 확인해 주세요."
+      "[공식 매뉴얼·사양 기준] OreUm-U (USB DDC / Femto 리클럭 업샘플링)",
+      "- 입력 샘플레이트 : USB·I2S PCM 44.1~768kHz / DSD64~512(DoP256), COAX PCM 44.1~384kHz / DoP64~128, OPT PCM 44.1~192kHz / DoP64",
+      "- 출력 샘플레이트 : I2S PCM 44.1~768kHz / DSD64~512(DoP256), COAX PCM 44.1~384kHz / DoP64~128, OPT PCM 44.1~192kHz / DoP64",
+      "- I2S 모드 : JAVS LINK3 / PS Audio 전환 지원, (옵션) BT 모듈 장착 시 블루투스 입력",
+      "- 전원/크기/무게 : DC 12V/2A(D-Clean 내장) / W150×H62×D210mm / 1.1kg",
+      "- 특징 : 디지털 전용 기기(아날로그 음성 출력 없음)"
     ],
     "TamRa DAC": [
-      "[공식 매뉴얼·사양 기준] TamRa DAC (플래그십 모듈형 DAC / 헤드폰 앰프)",
-      "- 디지털 입력 : USB 3.0 B Type, USB 2.0 A Type, OPT(광), COAX(동축), I2S(JAVS Link)",
-      "- 아날로그 출력 : Line Out(RCA / XLR), 헤드폰(4.4mm 밸런스 / 6.35mm 언밸런스)",
-      "- 조작 : 우측 노브 1초 누름으로 MUTE 전환, USB C 포트 펌웨어 업데이트",
-      "- 확장 : 교체형 DAC 모듈·OP AMP 지원 (전원 분리 후 핀 1번 방향 확인)"
+      "[공식 매뉴얼·사양 기준] TamRa DAC (모듈형 DAC / 헤드폰 앰프)",
+      "- 최대 입력 샘플레이트 : USB-A·USB-B·I2S(JAVS LINK3) PCM 32bit/44.1~768kHz · Native DSD64~512",
+      "- 동축(COAX) 입력 : PCM 44.1~768kHz, DSD64~DoP256 / 광(OPT) 입력 : PCM 44.1~192kHz, DSD64",
+      "- 아날로그 출력 : RCA(최대 2Vrms), 헤드폰 4.4mm·6.35mm(최대 5Vrms, 1개만 연결)",
+      "- 크기/무게 : W150×D210×H56mm / 1.5kg (DAC 모듈 포함)",
+      "- 조작/확장 : 우측 노브 1초 MUTE, USB-C 펌웨어 업데이트, 교체형 DAC·OP AMP 모듈"
     ],
     "AreTe DAC": [
       "[공식 매뉴얼·사양 기준] AreTe DAC (모듈형 레퍼런스 DAC)",
-      "- 디지털 입력 : USB, OPT(광), COAX(동축), I2S(JAVS Link)",
-      "- 아날로그 출력 : RCA(언밸런스), XLR(밸런스)",
-      "- 확장 : 교체형 DAC 모듈 및 OP AMP 교체 지원 (전원 분리 후 장착)"
+      "- 최대 입력 샘플레이트 : USB-A·USB-B·I2S(JAVS LINK3) PCM 44.1~768kHz · DSD64~512",
+      "- 동축-1 : PCM 44.1~768kHz / DSD64~DoP256 (동축-2 MQA: 192kHz/DSD64)",
+      "- AES/EBU : PCM 44.1~384kHz / DSD64~DoP256, 광(OPT) : PCM 44.1~192kHz / DSD64",
+      "- 아날로그 출력 : RCA·XLR 상시 동시 출력(고정 출력)",
+      "- 전원/크기/무게 : DC 12V/5A 이상 / W215×D330×H90mm / 3.85kg"
     ],
     "AreTe HPA": [
       "[공식 매뉴얼·사양 기준] AreTe HPA (헤드폰 앰프 / 프리앰프)",
       "- 입력 : RCA (1~4Vrms), XLR (4~8Vrms)",
       "- 출력 : 헤드폰(밸런스 10Vrms / 언밸런스 5Vrms, 최대 11W @16Ω), Pre Out(RCA 2.75Vrms / XLR 5.5Vrms)",
-      "- GAIN : 헤드폰단과 프리단에 함께 적용되는 출력 크기 조절",
+      "- GAIN : 헤드폰단·프리단 공통 출력 크기 조절",
       "- IMP(출력 임피던스) : Lz 0.2Ω / Mz 32Ω / Hz 120Ω (3단계)",
-      "- Bass Impact : IMP 버튼을 길게 누르면 B1~B3 단계로 전환됩니다."
+      "- Bass Impact : IMP 버튼 길게 누름(B1~B3)"
     ],
     "X5-DDC-Femto": [
       "[공식 매뉴얼·사양 기준] X5-DDC-Femto (펨토 클럭 USB DDC)",
-      "- 입력 : USB (Windows / Mac / 스마트폰 / 리눅스·네트워크)",
-      "- 출력 : OPT(광), COAX(동축), I2S(HDMI), JAVS LINK",
-      "- 특징 : 전면 레버로 PCM/클럭 모드 전환. 디지털 신호 전용 기기로 아날로그 출력은 없습니다.",
-      "- 참고 : 윈도우 환경은 JAVS 공식 통합 드라이버 설치 후 사용합니다."
+      "- 최대 입력 샘플레이트 : USB(A/B/miniUSB) PCM 32bit/44.1~384kHz · DSD Native256(DoP128), OPT(광) PCM 24bit/192kHz",
+      "- 출력 샘플레이트 : OPT/COAX PCM 24bit/192kHz, JAVS Link3(I2S) PCM 32bit/192kHz · DSD Native256(DoP256)",
+      "- DXD : 32bit 352.8/384kHz / 리클럭 선택 : 1x · PCM · DSD",
+      "- 전원/크기/무게 : DC 12V/2A / 107×170×60mm / 2.5kg",
+      "- 참고 : 윈도우 환경은 JAVS 공식 통합 드라이버 설치 필요, 디지털 전용 기기"
     ],
     "X5 DAC": [
       "[공식 매뉴얼·사양 기준] X5 DAC (DAC / 헤드폰 출력)",
@@ -668,18 +673,20 @@
     ],
     "X5-HPA": [
       "[공식 매뉴얼·사양 기준] X5-HPA (Class A 풀밸런스 헤드폰 앰프 / 프리앰프)",
-      "- 입력 : AUX(3.5mm), RCA(언밸런스), XLR(밸런스)",
-      "- 헤드폰 출력 : 3.5mm(언밸런스), 6.35mm(언밸런스), 4.4mm(밸런스), XLR 4pin(밸런스)",
-      "- 프리 아웃(PRE OUT) : RCA(언밸런스), XLR(밸런스) — 버튼으로 헤드폰 전용/동시 출력 전환",
-      "- 임피던스 매칭(IMP) : L(0.1Ω) / M(33Ω) / H(120Ω) 3단계 선택",
+      "- 입력 : AUX(3.5mm), RCA(언밸런스), XLR(밸런스) / 최대 입력 2.2Vrms",
+      "- 헤드폰 출력 : 3.5mm·6.35mm(언밸런스, 최대 1,890mW @32Ω), 4.4mm·XLR 4pin(밸런스, 최대 3,780mW @64Ω)",
+      "- 프리 아웃(PRE OUT) : RCA, XLR (버튼으로 헤드폰 전용/동시 출력 전환)",
+      "- IMP(출력 임피던스) : L(0.1Ω) / M(33Ω) / H(120Ω) 3단계, INPUT GAIN : x6dB / x12dB",
       "- 볼륨(J-Volume) : Vxx(노브) / Rxx(리모컨, V00으로 두면 리모컨 모드 전환)",
-      "- 주의 : 밸런스(4pin·4.4mm) 2곳 또는 싱글(3.5mm·6.35mm) 2곳 동시 연결 금지(버퍼단 손상 위험), 4.4mm→언밸런스 변환젠더 사용 금지"
+      "- 전원/크기/무게 : DC 12V/2A / W107×H130×D290mm / 2.4kg",
+      "- 주의 : 밸런스(4pin·4.4mm) 2곳 또는 싱글(3.5mm·6.35mm) 2곳 동시 연결 금지, 4.4mm→언밸런스 변환젠더 사용 금지"
     ],
     "X70-DAC": [
-      "[공식 매뉴얼·사양 기준] X70-DAC / X70-DAC Femto (모듈형 DAC)",
-      "- 디지털 입력 : OPT(광), COAX(동축), I2S",
-      "- 아날로그 출력 : RCA, XLR",
-      "- 확장 : 교체형 DAC 모듈 및 OP AMP 교체 지원"
+      "[공식 매뉴얼·사양 기준] X70-DAC (MQA/Femto DAC · 헤드폰 프리)",
+      "- 최대 입력 샘플레이트 : USB-A·USB-B PCM 44.1~384kHz · DSD512(DoP) · MQA Full Decode",
+      "- 동축(COAX)·AES/EBU·I2S(JAVS LINK) : PCM 44.1~384kHz · DSD512 / 광(OPT) : PCM 44.1~192kHz",
+      "- 아날로그 출력 : RCA(고정/가변), XLR(고정), 헤드폰(3.5mm/6.3mm, Lz 0.1Ω/Mz 33Ω/Hz 150Ω)",
+      "- 전원/크기 : DC 12V/2A 이상 / W215×D280×H60mm"
     ],
     "U-Clean / U-Clean Pro": [
       "[공식 매뉴얼·사양 기준] U-Clean / U-Clean Pro (USB 전원·신호 클리너)",
@@ -697,9 +704,11 @@
       "- 점검 포인트 : 출력 전압 설정, 정품 케이블 결합, 멀티탭이 아닌 벽면 콘센트 직결을 확인해 주세요."
     ],
     "J-DDC": [
-      "[공식 매뉴얼·사양 기준] J-DDC (디지털-디지털 컨버터)",
-      "- 기능 : USB 등 디지털 입력 신호를 OPT(광)·COAX(동축)·I2S(HDMI) 디지털 신호로 변환·출력합니다.",
-      "- 특징 : 디지털 전용 기기이므로 아날로그 소리 출력은 없습니다."
+      "[공식 매뉴얼·사양 기준] J-DDC Master Clock (리클럭·리샘플링 DDC)",
+      "- 최대 입출력 샘플레이트 : COAX(동축)·I2S(HDMI) PCM 32bit/768kHz · DSD512(DoP256)",
+      "- AES/EBU : PCM 32bit/384kHz · DSD256(DoP128) / OPT(광) : PCM 24bit/192kHz / BT 5.0(LDAC) : 24bit/96kHz",
+      "- 출력 모드 : MODE1(x1/x2/x4/x8/x16 정배수), MODE2(PCM 고정), MODE3(DSD 고정)",
+      "- 크기/무게 : W215×D330×H90mm / 4.05kg (디지털 전용, 아날로그 출력 없음)"
     ],
     "케이블 / 액세서리": [
       "[공식 안내 기준] JAVS 케이블·액세서리",
@@ -727,7 +736,16 @@
       lower.includes("메뉴얼") || lower.includes("매뉴얼") ||
       lower.includes("설명서") || lower.includes("단자") ||
       lower.includes("특징") || lower.includes("입출력") ||
-      lower.includes("사용법");
+      lower.includes("사용법") ||
+      lower.includes("샘플레이트") || lower.includes("샘플링") ||
+      lower.includes("비트") || lower.includes("주파수") ||
+      lower.includes("pcm") || lower.includes("dsd") ||
+      lower.includes("dxd") || lower.includes("mqa") ||
+      lower.includes("khz") || lower.includes("spec") ||
+      lower.includes("최대 입력") || lower.includes("최대입력") ||
+      lower.includes("최대 출력") || lower.includes("최대출력") ||
+      lower.includes("크기") || lower.includes("무게") ||
+      lower.includes("해상도");
     const isDdc = prod.toLowerCase().includes("ddc") || prod.toLowerCase().includes("oreum");
 
     if (isFuncQuery) {
