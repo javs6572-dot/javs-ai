@@ -1,0 +1,978 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JAVS AI</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --accent: #2563EB;
+    --accent-soft: rgb(37 99 235 / .10);
+    --green: #15803D;
+    --green-soft: rgb(21 128 61 / .12);
+    --amber: #B45309;
+    --amber-soft: rgb(180 83 9 / .12);
+    --red: #B91C1C;
+    --red-soft: rgb(185 28 28 / .10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --accent: #60A5FA;
+      --accent-soft: rgb(96 165 250 / .16);
+      --green: #4ADE80;
+      --green-soft: rgb(74 222 128 / .14);
+      --amber: #FBBF24;
+      --amber-soft: rgb(251 191 36 / .14);
+      --red: #F87171;
+      --red-soft: rgb(248 113 113 / .14);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--ground); color: var(--text); }
+  body {
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 2px 2px;
+  }
+  .brand { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .brand h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand p { margin: 0; font-size: 13px; color: var(--quiet); }
+  .head-links { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .pill-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 14px; border-radius: 999px;
+    background: var(--card); color: var(--text); text-decoration: none;
+    font-size: 13px; font-weight: 600;
+    transition: transform .12s ease-out, opacity .12s ease-out;
+  }
+  .pill-link.as { background: var(--red-soft); color: var(--red); }
+  .pill-link:active, button:active, .btn-link:active { transform: scale(.97); }
+
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .greeting {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .greeting strong { font-weight: 700; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .label {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--text);
+  }
+  .label .num {
+    display: inline-block;
+    min-width: 18px;
+    color: var(--accent);
+    font-weight: 800;
+  }
+  input[type="text"], textarea, select {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    border: none;
+    outline: none;
+    background: var(--fill);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 12px 14px;
+    min-height: 44px;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    box-shadow: 0 0 0 2px var(--key);
+  }
+  textarea { min-height: 88px; resize: vertical; }
+  textarea.reply-box { min-height: 180px; font-size: 14px; line-height: 1.6; }
+  .as-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; background: var(--red-soft); border-radius: 12px; padding: 10px 12px;
+  }
+  .as-row span { font-size: 13px; font-weight: 600; color: var(--red); }
+  .as-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 14px; border-radius: 10px;
+    background: var(--red); color: #FFFFFF; text-decoration: none;
+    font-size: 13px; font-weight: 700; white-space: nowrap;
+  }
+  .photo-note { font-size: 12px; color: var(--quiet); line-height: 1.45; }
+  .photo-pick {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .file-label {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 14px; border-radius: 12px;
+    background: var(--fill); color: var(--text); font-size: 14px; font-weight: 600;
+    cursor: pointer;
+  }
+  input[type="file"] { display: none; }
+  .thumb-list { display: flex; gap: 8px; flex-wrap: wrap; }
+  .thumb {
+    width: 64px; height: 64px; border-radius: 10px; object-fit: cover;
+    background: var(--fill);
+  }
+
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  button, .btn-link {
+    appearance: none;
+    border: none;
+    min-height: 46px;
+    padding: 0 16px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+    flex: 1 1 140px;
+    transition: transform .12s ease-out, opacity .12s ease-out;
+  }
+  .btn-main { background: var(--key); color: var(--on-key); }
+  .btn-accent { background: var(--accent-soft); color: var(--accent); }
+  .btn-sub { background: var(--fill); color: var(--text); }
+
+  .chat-feed { display: flex; flex-direction: column; gap: 10px; }
+  .msg {
+    max-width: 92%;
+    padding: 12px 14px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+  }
+  .msg.user {
+    align-self: flex-end;
+    background: var(--key);
+    color: var(--on-key);
+    border-bottom-right-radius: 6px;
+  }
+  .msg.bot {
+    align-self: flex-start;
+    background: var(--fill);
+    color: var(--text);
+    border-bottom-left-radius: 6px;
+  }
+  .msg-meta {
+    font-size: 11px;
+    color: var(--quiet);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .status {
+    font-size: 13px;
+    color: var(--green);
+    background: var(--green-soft);
+    border-radius: 10px;
+    padding: 9px 12px;
+    display: none;
+  }
+  .status.show { display: block; }
+  .section-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-sub { font-size: 12px; font-weight: 500; color: var(--quiet); }
+  .hist-item {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hist-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    min-height: 32px;
+  }
+  .hist-title { font-size: 14px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hist-time { font-size: 12px; color: var(--quiet); white-space: nowrap; }
+  .hist-body { display: none; font-size: 13px; line-height: 1.5; color: var(--quiet); white-space: pre-wrap; padding-top: 6px; }
+  .hist-item.open .hist-body { display: block; }
+  .empty { font-size: 13px; color: var(--quiet); text-align: center; padding: 12px 0; }
+  .quick-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    min-height: 40px; padding: 0 12px; border-radius: 999px;
+    background: var(--fill); color: var(--text); font-size: 13px; font-weight: 600;
+    flex: 0 0 auto;
+  }
+  .chip.active { background: var(--key); color: var(--on-key); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div class="brand">
+      <h1>JAVS AI</h1>
+      <p>제품 상담 · 문의 정리 · JAVS QA 연동</p>
+    </div>
+    <div class="head-links">
+      <a class="pill-link" href="https://cafe.naver.com/javsaudio">네이버 카페</a>
+      <a class="pill-link" href="https://naver.me/FHOjfZOn">5D5 마트</a>
+      <a class="pill-link as" href="https://docs.google.com/forms/d/1izaRX-uAVO_O6G9OiJCAqGE3esh8fzr1ePLJ2ykF-wk/edit?chromeless=1">AS 신청</a>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="greeting">
+      안녕하세요 JAVS입니다. 아래의 내용을 자세하게 적어 주시면 좀 더 정확한 답변을 드릴수 있습니다.
+    </div>
+
+    <div class="field">
+      <label class="label" for="product"><span class="num">1.</span> 사용 JAVS제품 :</label>
+      <select id="product">
+        <option value="">제품을 선택해 주세요</option>
+        <option value="OreUm-U">OreUm-U</option>
+        <option value="TamRa DAC">TamRa DAC</option>
+        <option value="AreTe DAC">AreTe DAC</option>
+        <option value="AreTe HPA">AreTe HPA</option>
+        <option value="X5-DDC-Femto">X5-DDC-Femto</option>
+        <option value="X5 DAC">X5 DAC</option>
+        <option value="X5-HPA">X5-HPA</option>
+        <option value="X70-DAC">X70-DAC</option>
+        <option value="U-Clean / U-Clean Pro">U-Clean / U-Clean Pro</option>
+        <option value="CleanPower LT">CleanPower LT</option>
+        <option value="CleanPower 2">CleanPower 2</option>
+        <option value="J-DDC">J-DDC</option>
+        <option value="케이블 / 액세서리">케이블 / 액세서리</option>
+        <option value="직접입력">기타 (아래 직접 입력)</option>
+      </select>
+      <input type="text" id="productCustom" placeholder="제품명을 직접 입력해 주세요" style="display:none">
+    </div>
+
+    <div class="field">
+      <label class="label" for="source"><span class="num">2.</span> 사용 소스기기 이름(PC, 네트웍플레이, CDT등) JAVS제품의 앞단에 있는 제품 및 PC종류 및 OS(MAC, 윈도우, 스마트폰, 리눅스, 안드로이드등) :</label>
+      <input type="text" id="source" placeholder="예: 윈도우11 노트북, 맥미니 M4, 갤럭시 S24, Wiim Pro 등">
+    </div>
+
+    <div class="field">
+      <label class="label" for="downstream"><span class="num">3.</span> JAVS 뒷단에 연결된 제품(헤드폰/이어폰, Pre AMP, Power AMP등) :</label>
+      <input type="text" id="downstream" placeholder="예: HD800S 헤드폰, 인티앰프, 액티브 스피커 등">
+    </div>
+
+    <div class="field">
+      <label class="label" for="symptom"><span class="num">4.</span> 증상 및 문의 내용 (문제발생된 JAVS제품 전면사진 및 후면사진등을 첨부하면 좀더 정확한 답변을 드릴수 있습니다.)</label>
+      <div class="photo-pick">
+        <label class="file-label" for="photos">사진 첨부 (전면·후면)</label>
+        <input id="photos" type="file" accept="image/*" multiple>
+        <span class="photo-note" id="photoCount">선택된 사진 없음 (미리보기 전용)</span>
+      </div>
+      <div class="thumb-list" id="thumbs"></div>
+    </div>
+
+    <div class="field">
+      <label class="label" for="question"><strong>Q :</strong></label>
+      <div class="quick-row" id="categoryRow"></div>
+      <div id="subCategoryWrap" style="display:none;margin-top:4px;padding:10px 12px;border-radius:12px;background:var(--fill)">
+        <div class="label" id="subCategoryTitle" style="font-size:12px;color:var(--accent);margin-bottom:6px">추가 분류 2 (세부 단자·항목 선택)</div>
+        <div class="quick-row" id="subCategoryRow"></div>
+      </div>
+      <textarea id="question" placeholder="증상이나 궁금하신 내용을 적어 주세요."></textarea>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-main" id="askBtn">AI 답변 받기</button>
+      <button type="button" class="btn-accent" id="sendQaBtn">JAVS QA로 보내기</button>
+      <button type="button" class="btn-sub" id="closeResultBtn" style="flex:0 0 auto">닫기</button>
+    </div>
+    <div id="statusBar" class="status"></div>
+    <div class="field">
+      <div class="as-row" style="flex-wrap:wrap;gap:10px">
+        <span><strong>AS 신청 · 유선 문의</strong> (031-291-8130)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <a class="as-btn" style="background:var(--accent)" href="tel:031-291-8130">전화 문의</a>
+          <a class="as-btn" href="https://docs.google.com/forms/d/1izaRX-uAVO_O6G9OiJCAqGE3esh8fzr1ePLJ2ykF-wk/edit?chromeless=1">AS신청하기</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="resultCard" style="display:none">
+    <h2 class="section-title">JAVS AI 상담 결과 <span class="section-sub">Q1 / A1 연속 대화</span></h2>
+    <div class="chat-feed" id="chatFeed"></div>
+    <div id="endGreetingBox" class="greeting" style="display:none;font-weight:700;text-align:center"></div>
+    <div class="field">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <label class="label" id="followUpLabel" for="followUpQ" style="margin:0">추가 문의는 Q2에 써주십시요</label>
+        <button type="button" class="chip" id="noMoreBtn" style="min-height:36px;padding:0 14px;background:var(--accent-soft);color:var(--accent);font-weight:700">없음</button>
+      </div>
+      <textarea id="followUpQ" placeholder="추가 문의를 적어 주세요."></textarea>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn-main" id="followUpBtn">추가 질문 보내기</button>
+      <button type="button" class="btn-sub" id="endQaBtn">닫기</button>
+    </div>
+    <div class="as-row" style="flex-wrap:wrap;gap:10px">
+      <span><strong>AS 신청 · 유선 문의</strong> (031-291-8130)</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <a class="as-btn" style="background:var(--accent)" href="tel:031-291-8130">전화 문의</a>
+        <a class="as-btn" href="https://docs.google.com/forms/d/1izaRX-uAVO_O6G9OiJCAqGE3esh8fzr1ePLJ2ykF-wk/edit?chromeless=1">AS신청하기</a>
+      </div>
+    </div>
+    <div class="field">
+      <label class="label" for="draftBox">Q / A 전문 · 카페 붙여넣기용 (길게 눌러 복사)</label>
+      <textarea id="draftBox" class="reply-box" readonly></textarea>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn-sub" id="selectDraftBtn">전체 선택</button>
+      <a class="btn-link btn-accent" href="https://docs.google.com/forms/d/1izaRX-uAVO_O6G9OiJCAqGE3esh8fzr1ePLJ2ykF-wk/edit?chromeless=1">AS신청하기</a>
+      <a class="btn-link btn-sub" href="https://cafe.naver.com/javsaudio">카페 열기</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">
+      최근 상담 기록
+      <span style="display:flex;align-items:center;gap:6px">
+        <span class="section-sub" id="histCount">0건</span>
+        <button type="button" class="chip" id="toggleAllHistBtn" style="min-height:34px;padding:0 10px;font-size:12px">전체 보기</button>
+        <button type="button" class="chip" id="exportHistBtn" style="min-height:34px;padding:0 10px;font-size:12px">파일 저장</button>
+      </span>
+    </h2>
+    <div id="histList" class="chat-feed">
+      <div class="empty">아직 저장된 상담 기록이 없어요.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  const AS_URL = "https://docs.google.com/forms/d/1izaRX-uAVO_O6G9OiJCAqGE3esh8fzr1ePLJ2ykF-wk/edit?chromeless=1";
+  const PHONE_NUM = "031-291-8130";
+  const END_GREETING = "JAVS 제품을 사용해 주셔서 감사합니다. 좋은 하루 되십시요";
+  const AI_DISCLAIMER = "AI 정보는 부정확하거나 불완전할 수 있습니다. 답변의 진위여부는 JAVS에서 책임지지 않습니다";
+  const PRIVACY_REFUSAL = "죄송합니다 개인정보 또는 사생활에 관련된 답변은 하지않습니다";
+  const SHOP_URL = "https://naver.me/FHOjfZOn";
+  const CABLE_URL = "https://naver.me/51utlPah";
+  const CAFE_URL = "https://cafe.naver.com/javsaudio";
+
+  const $ = (id) => document.getElementById(id);
+  const productEl = $("product");
+  const productCustomEl = $("productCustom");
+  const sourceEl = $("source");
+  const downstreamEl = $("downstream");
+  const questionEl = $("question");
+  const followUpQEl = $("followUpQ");
+  const photosEl = $("photos");
+  const photoCountEl = $("photoCount");
+  const thumbsEl = $("thumbs");
+  const statusBar = $("statusBar");
+  const resultCard = $("resultCard");
+  const chatFeed = $("chatFeed");
+  const draftBox = $("draftBox");
+  const histList = $("histList");
+  const histCount = $("histCount");
+
+  let selectedPhotos = [];
+  let qaTurns = [];
+  let qaEnded = false;
+  let showAllHistory = false;
+
+  function showStatus(msg) {
+    statusBar.textContent = msg;
+    statusBar.classList.add("show");
+    setTimeout(() => statusBar.classList.remove("show"), 4000);
+  }
+
+  function closingGreeting() {
+    const now = new Date();
+    const h = now.getHours();
+    const d = now.getDay();
+    if (h >= 22 || h < 3) return "음악과 함께 편안한밤 되십시요.^^";
+    if (d === 0 || d === 6) return "음악과 함께 즐거운 주말 되십시요.^^";
+    return "감사합니다.^^";
+  }
+
+  function getProduct() {
+    return productEl.value === "직접입력"
+      ? (productCustomEl.value.trim() || "JAVS 제품")
+      : (productEl.value || "JAVS 제품");
+  }
+
+  function buildHeaderText() {
+    const prod = getProduct();
+    const src = sourceEl.value.trim() || "(미입력)";
+    const down = downstreamEl.value.trim() || "(미입력)";
+    const photoInfo = selectedPhotos.length ? `사진 ${selectedPhotos.length}장 선택됨` : "첨부 없음";
+    return [
+      "안녕하세요 JAVS입니다. 아래의 내용을 자세하게 적어 주시면 좀 더 정확한 답변을 드릴수 있습니다.",
+      `1. 사용 JAVS제품 : ${prod}`,
+      `2. 사용 소스기기 이름(PC, 네트웍플레이, CDT등) JAVS제품의 앞단에 있는 제품 및 PC종류 및 OS(MAC, 윈도우, 스마트폰, 리눅스, 안드로이드등) : ${src}`,
+      `3. JAVS 뒷단에 연결된 제품(헤드폰/이어폰, Pre AMP, Power AMP등) : ${down}`,
+      `4. 증상 및 문의 내용 (${photoInfo})`
+    ].join("\n");
+  }
+
+  const PRODUCT_CATEGORIES = {
+    "X5-DDC-Femto": ["기능문의", "USB 입력안됨", "Digital 출력안됨", "클럭 제너레이터 작동안됨", "직접쓰기"],
+    "X5 DAC": ["기능문의", "USB 입력안됨", "Digital 입력불량", "Analog 출력불량", "소리안남", "직접쓰기"],
+    "X5-HPA": ["기능문의", "Analog 입력안됨", "Analog 출력안됨", "헤드폰 출력불량", "볼륨불량", "직접쓰기"],
+    "OreUm-U": ["기능문의", "Digital 입력안됨", "Digital 출력안됨", "클럭·업샘플링", "펌웨어·DFU 업데이트", "리모컨·설정 문의", "직접쓰기"],
+    "TamRa DAC": ["기능문의", "USB 입력안됨", "Digital 입력불량", "Analog 출력불량", "헤드폰 출력불량", "펌웨어·모듈 문의", "직접쓰기"],
+    "AreTe DAC": ["기능문의", "USB 입력안됨", "Digital 입력불량", "Analog 출력불량", "전원·DC 문의", "OP AMP·모듈 교체", "직접쓰기"],
+    "AreTe HPA": ["기능문의", "Analog 입력안됨", "헤드폰 출력불량", "Pre Out 출력불량", "GAIN·IMP·Bass 설정", "볼륨불량", "직접쓰기"],
+    "X70-DAC": ["기능문의", "USB 입력안됨", "Digital 입력불량", "Analog 출력불량", "OP AMP·모듈 문의", "소리안남", "직접쓰기"],
+    "U-Clean / U-Clean Pro": ["기능문의", "USB 인식·연결안됨", "400mA 업그레이드", "전압·노이즈 문의", "케이블 호환", "직접쓰기"],
+    "CleanPower LT": ["기능문의", "충전 안됨(빨간불)", "어댑터·전압 문의", "출력단 연결 호환", "배터리 수명·점검", "직접쓰기"],
+    "CleanPower 2": ["기능문의", "충전·배터리 문의", "어댑터 정격(15V/144W)", "출력 노이즈·연결", "연결 가능 기기", "직접쓰기"],
+    "J-DDC": ["기능문의", "Digital 입력안됨", "Digital 출력안됨", "Bluetooth 페어링", "펌웨어·DFU 업데이트", "배터리·전원 문의", "J-Remocon 연동", "직접쓰기"],
+    "케이블 / 액세서리": ["기능문의", "USB 케이블 추천", "I2S·HDMI 호환", "제품 구매 문의", "직접쓰기"],
+    "default": ["기능문의", "소리안남", "USB 인식안됨", "충전·전원 문의", "펌웨어·드라이버", "직접쓰기"]
+  };
+
+  const ALL_DAC_MODULES = [
+    "AD1955D Quad Module",
+    "PCM1792A Quad Module",
+    "PCM1702 R2R Module",
+    "PCM1795 Quad Module",
+    "ES9039Pro Dual Module",
+    "ES9039Pro Single Module",
+    "AK4499EXEQ Dual Module",
+    "AK4499EXEQ Single Module",
+    "AD1862N R2R",
+    "PCM1704 R2R (단종)",
+    "J-DSC/3 OPAMP",
+    "J-DSC 1.2R (단종)",
+    "OP AMP (Single/Dual)"
+  ];
+
+  const SUB_CATEGORIES = {
+    "X5 DAC": {
+      "Digital 입력불량": ["OPT", "COAX", "I2S", "전체"],
+      "Analog 출력불량": ["RCA", "XLR", "전체"],
+      "소리안남": ["RCA", "XLR", "헤드폰", "전체 무음"]
+    },
+    "AreTe DAC": {
+      "Digital 입력불량": ["OPT(광)", "COAX(동축)", "I2S", "AES/EBU", "전체"],
+      "Analog 출력불량": ["RCA(2.3Vrms)", "XLR(4.6Vrms)", "전체"],
+      "OP AMP·모듈 교체": ALL_DAC_MODULES
+    },
+    "AreTe HPA": {
+      "Analog 입력안됨": ["RCA(1~4Vrms)", "XLR(4~8Vrms)", "전체"],
+      "헤드폰 출력불량": ["밸런스(10Vrms)", "언밸런스(5Vrms)", "4.4mm/6.35mm/XLR"],
+      "Pre Out 출력불량": ["RCA(2.75Vrms)", "XLR(5.5Vrms)", "전체"],
+      "GAIN·IMP·Bass 설정": ["GAIN 설정", "IMP(Lz 0.2Ω/Mz 32Ω/Hz 120Ω)", "Bass Impact(B1~B3)"]
+    },
+    "X5-HPA": {
+      "Analog 입력안됨": ["RCA", "XLR", "전체"],
+      "Analog 출력안됨": ["Pre Out", "RCA", "XLR"],
+      "헤드폰 출력불량": ["6.35mm", "4.4mm", "전체"]
+    },
+    "X5-DDC-Femto": {
+      "USB 입력안됨": ["Windows", "Mac", "스마트폰", "리눅스/네트워크"],
+      "Digital 출력안됨": ["OPT", "COAX", "I2S(HDMI)", "JAVS LINK", "전체"]
+    },
+    "TamRa DAC": {
+      "USB 입력안됨": ["USB 3.0 B Type", "USB 2.0 A Type", "M4 맥미니/OTG"],
+      "Digital 입력불량": ["OPT(광)", "COAX(동축)", "I2S(JAVS Link)", "전체"],
+      "Analog 출력불량": ["RCA", "XLR", "전체"],
+      "헤드폰 출력불량": ["4.4mm 밸런스", "6.35mm 언밸런스", "MUTE/볼륨"],
+      "펌웨어·모듈 문의": ["USB C 업데이트", ...ALL_DAC_MODULES]
+    },
+    "X70-DAC": {
+      "Digital 입력불량": ["OPT", "COAX", "I2S", "전체"],
+      "Analog 출력불량": ["RCA", "XLR", "전체"],
+      "OP AMP·모듈 문의": ALL_DAC_MODULES,
+      "소리안남": ["RCA", "XLR", "전체 무음"]
+    },
+    "U-Clean / U-Clean Pro": {
+      "USB 인식·연결안됨": ["PC(Win/Mac)", "네트워크플레이어", "스마트폰(OTG)"]
+    },
+    "J-DDC": {
+      "Digital 입력안됨": ["USB A(PC)", "OPT(광)", "COAX(동축)", "I2S", "Bluetooth"],
+      "Digital 출력안됨": ["OPT(광)", "COAX(동축)", "I2S(HDMI)", "JAVS LINK", "전체"],
+      "Bluetooth 페어링": ["페어링 안됨", "LDAC·코덱 문의", "BT Erase 초기화"],
+      "펌웨어·DFU 업데이트": ["USB C 업데이트", "Firmware Reset(5초)"]
+    },
+    "OreUm-U": {
+      "Digital 입력안됨": ["USB", "OPT(광)", "COAX(동축)", "I2S(JAVS/PS Audio)", "Bluetooth(외부모듈)"],
+      "Digital 출력안됨": ["OPT(광)", "COAX(동축)", "I2S(JAVS LINK3)", "I2S(PS Audio)", "전체"],
+      "클럭·업샘플링": ["x1 리클럭", "PCM 업샘플링", "DSD·DoP 변환"]
+    }
+  };
+
+  function renderSubCategoryChips(productKey, catLabel) {
+    const wrap = $("subCategoryWrap");
+    const row = $("subCategoryRow");
+    const title = $("subCategoryTitle");
+    if (!wrap || !row || !title) return;
+    const subList = (SUB_CATEGORIES[productKey] && SUB_CATEGORIES[productKey][catLabel]) || null;
+    if (!subList || !subList.length) {
+      wrap.style.display = "none";
+      row.innerHTML = "";
+      return;
+    }
+    title.textContent = `추가 분류 2 · ${catLabel} 세부 선택`;
+    row.innerHTML = "";
+    subList.forEach((sub) => {
+      const sbtn = document.createElement("button");
+      sbtn.type = "button";
+      sbtn.className = "chip";
+      sbtn.style.background = "var(--card)";
+      sbtn.textContent = sub;
+      sbtn.addEventListener("click", () => {
+        row.querySelectorAll(".chip").forEach((c) => {
+          c.classList.remove("active");
+          c.style.background = "var(--card)";
+          c.style.color = "var(--text)";
+        });
+        sbtn.classList.add("active");
+        sbtn.style.background = "var(--key)";
+        sbtn.style.color = "var(--on-key)";
+        questionEl.value = `${catLabel} (${sub})`;
+      });
+      row.appendChild(sbtn);
+    });
+    wrap.style.display = "block";
+  }
+
+  function renderCategoryChips() {
+    const row = $("categoryRow");
+    if (!row) return;
+    const key = productEl.value && PRODUCT_CATEGORIES[productEl.value] ? productEl.value : "default";
+    const list = PRODUCT_CATEGORIES[key];
+    row.innerHTML = "";
+    renderSubCategoryChips(key, "");
+    list.forEach((label) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip";
+      btn.textContent = label;
+      btn.addEventListener("click", () => {
+        row.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+        btn.classList.add("active");
+        if (label === "직접쓰기") {
+          renderSubCategoryChips(key, "");
+          questionEl.value = "";
+          questionEl.focus();
+        } else {
+          questionEl.value = `${label}`;
+          renderSubCategoryChips(key, label);
+        }
+      });
+      row.appendChild(btn);
+    });
+  }
+
+  function isPrivacyOrNonAudio(text) {
+    const t = (text || "").toLowerCase();
+    const blocked = ["개인정보", "사생활", "집주소", "자택", "가족", "배우자", "생일", "생년월일", "주민등록", "주민번호", "비밀번호", "비번", "패스워드", "계좌번호", "카드번호", "병원", "실비", "연봉", "재산", "배당", "주식", "대표님 집", "사장님 집", "사적인", "전화번호 알려", "메일주소 알려", "아이디 알려"];
+    return blocked.some((k) => t.includes(k));
+  }
+
+  function buildAnswerBody(questionText) {
+    const prod = getProduct();
+    const src = sourceEl.value.trim();
+    const down = downstreamEl.value.trim();
+    const lower = (prod + " " + src + " " + down + " " + questionText).toLowerCase();
+
+    if (isPrivacyOrNonAudio(questionText)) {
+      return `${PRIVACY_REFUSAL}\n\n${AI_DISCLAIMER}`;
+    }
+
+    const lines = [];
+    const isDdc = prod.toLowerCase().includes("ddc") || prod.toLowerCase().includes("oreum");
+    if (isDdc && (lower.includes("소리") || lower.includes("무음") || lower.includes("안나") || lower.includes("안 나"))) {
+      lines.push("디지털은 소리(사인파)가 없습니다. 소리는 Analog 영역입니다.");
+      lines.push(`${prod}는 디지털 신호(USB→I2S/OPT/COAX)를 변환·전송하는 DDC 기기이므로, 소리가 나지 않으실 때는 뒷단에 연결된 DAC·앰프의 입력 선택과 볼륨, 아날로그 출력 상태를 함께 점검해 주시기 바랍니다.`);
+      lines.push("디지털 신호 전달 이상 여부가 의심되시면 사용 중인 DAC 모델명과 연결 케이블(OPT/COAX/I2S) 종류를 함께 알려 주세요.");
+    } else if (lower.includes("클럭")) {
+      lines.push(`${prod} 클럭 제너레이터 작동 점검 안내입니다.`);
+      lines.push("1) 전면 레버·스위치 설정 상태와 외부/내부 클럭 모드를 확인해 주세요.");
+      lines.push("2) 전원 어댑터 재결합 후 전면 LED 표시등 변화를 확인해 주세요.");
+      lines.push("3) 증상이 지속되면 전면 사진과 함께 AS 신청 또는 유선 문의를 이용해 주세요.");
+    } else if (lower.includes("i2s") || lower.includes("핀배열")) {
+      lines.push(`${prod} I2S(HDMI) 출력·호환 점검 안내입니다.`);
+      lines.push("1) I2S는 표준 핀 배열이 없어 타사 기기 연결 시 JAVS LINK 핀 배열 일치 여부를 꼭 확인해야 합니다.");
+      lines.push("2) HDMI 케이블을 짧고 품질 좋은 케이블로 교체해 재결합해 보세요.");
+      lines.push("3) PCM/DSD 샘플레이트 및 출력 모드 설정을 확인해 주세요.");
+    } else if (lower.includes("opt") || lower.includes("광") || lower.includes("digital") || lower.includes("디지털")) {
+      lines.push(`${prod} 광(OPT)·디지털 입력 점검 안내입니다.`);
+      lines.push("1) 광 케이블 단자 끝의 보호캡 제거 여부와 커넥터가 딸깍 소리가 나게 결합됐는지 확인해 주세요.");
+      lines.push("2) 소스기기의 디지털 출력(PCM 2채널) 설정과 샘플레이트 지원 범위를 확인해 주세요.");
+      lines.push("3) 다른 광/동축 케이블로 교차 테스트해 보세요.");
+    } else if (lower.includes("analog") || lower.includes("아날로그") || lower.includes("볼륨")) {
+      lines.push(`${prod} 아날로그 입출력·볼륨 점검 안내입니다.`);
+      lines.push("1) 입력 셀렉터(RCA/XLR 등) 선택과 볼륨 노브·MUTE 상태를 확인해 주세요.");
+      lines.push("2) 좌/우 케이블 결선과 뒷단 앰프·헤드폰 단자 결합 상태를 확인해 주세요.");
+      lines.push("3) 잡음·편차가 특정 볼륨 구간에서만 발생하는지 체크해 주시면 정확한 진단에 도움이 됩니다.");
+    } else if (lower.includes("op amp") || lower.includes("opamp") || lower.includes("모듈")) {
+      lines.push(`${prod} OP AMP·모듈 교체 안내입니다.`);
+      lines.push("1) 모듈 방향(핀 1번 마킹)이 반대로 꽂히지 않도록 전원 분리 후 작업해 주세요.");
+      lines.push("2) 장착 전 핀 휘어짐과 소켓 밀착 상태를 확인해 주세요.");
+      lines.push("3) 정밀 교체·음색 추천은 제품 사진과 함께 AS 신청 또는 유선 문의로 안내드리겠습니다.");
+    } else if (lower.includes("임피던스") || lower.includes("게인")) {
+      lines.push(`${prod} 헤드폰 임피던스·게인 설정 안내입니다.`);
+      lines.push("1) 사용 중인 헤드폰/이어폰의 임피던스(Ω)에 맞춰 출력 임피던스/게인 모드를 선택해 주세요.");
+      lines.push("2) 전환 시 볼륨을 먼저 낮춘 상태에서 변경하시기 바랍니다.");
+    } else if (lower.includes("소리") || lower.includes("무음") || lower.includes("안나") || lower.includes("안 나")) {
+      lines.push(`${prod}에서 갑자기 소리가 나지 않으실 때는 아래 순서로 점검해 보시면 원인 구분이 빠릅니다.`);
+      lines.push("1) 입력 선택(USB/I2S/OPT/COAX)과 볼륨, MUTE 해제 여부를 먼저 확인해 주세요.");
+      lines.push("2) PC·소스기기 출력 장치가 해당 JAVS 기기로 선택돼 있는지와 재생 상태를 확인해 주세요.");
+      lines.push("3) 가능하시면 헤드폰 출력으로 먼저 소리 여부를 확인해 앞단/뒷단 구간을 분리해 주세요.");
+      lines.push("4) 케이블(USB·광·동축·HDMI/I2S)을 재결합하거나 다른 케이블로 교차 테스트해 보세요.");
+    } else if (lower.includes("충전") || lower.includes("배터리") || lower.includes("빨간불") || lower.includes("cleanpower") || lower.includes("어댑터")) {
+      lines.push(`${prod} 충전·전원 이상 문의 시 아래 사항을 먼저 확인해 주세요.`);
+      lines.push("1) 함께 제공된 정품 충전 어댑터(정격 전압)와 케이블 사용 여부를 확인해 주세요.");
+      lines.push("2) 출력단에 연결된 기기를 모두 분리한 상태에서 벽면 콘센트에 직결해 단독 충전을 확인해 주세요.");
+      lines.push("3) 멀티탭·USB 허브를 거치면 전류 부족으로 완충 표시가 지연될 수 있습니다.");
+    } else if (lower.includes("인식") || lower.includes("연결") || lower.includes("드라이버") || lower.includes("펌웨어") || lower.includes("dfu")) {
+      lines.push(`${prod} 인식·드라이버·펌웨어 문의 안내입니다.`);
+      lines.push("1) PC 본체 후면 USB 포트에 직결하고(허브 제외) 케이블을 교체해 재연결해 주세요.");
+      lines.push("2) 윈도우 환경은 JAVS 공식 통합 드라이버를 최신 버전으로 재설치한 뒤 재부팅해 주세요.");
+      lines.push(`3) 최신 펌웨어/드라이버 확인 : ${CAFE_URL}`);
+    } else if (lower.includes("구매") || lower.includes("판매") || lower.includes("가격") || lower.includes("케이블") || lower.includes("추천")) {
+      lines.push(`${prod} 구매 및 케이블 추천 안내입니다.`);
+      lines.push("본사 직판 정품 케이블(AM to AM 1.5M 은도금 케이블 등) 사용을 가장 권장드립니다.");
+      lines.push(`케이블 참조링크 : ${CABLE_URL}`);
+      lines.push(`제품구매링크 : 5D5 마트 ${SHOP_URL}`);
+    } else {
+      lines.push(`${prod} 관련 문의 내용을 잘 확인했습니다.`);
+      if (src) lines.push(`- 소스기기/OS : ${src}`);
+      if (down) lines.push(`- 뒷단 기기 : ${down}`);
+      lines.push("보다 정확한 안내를 위해 제품 전면·후면 연결 상태와 증상 재현 조건을 알려 주시면 확인 후 답변드리겠습니다.");
+    }
+    lines.push("");
+    lines.push(AI_DISCLAIMER);
+    return lines.join("\n");
+  }
+
+  function isNoMoreQuestion(text) {
+    const t = (text || "").trim().toLowerCase().replace(/[\s.!?~^]/g, "");
+    if (!t) return false;
+    const exactOrSub = ["없어요", "없습니다", "없음", "없어", "없네", "노노", "아니요", "아니오", "아뇨", "괜찮아요", "괜찮습니다", "됐어요", "됐습니다", "끝", "종료", "그만", "충분", "다됐", "다알", "감사", "고마워", "고맙습니다", "수고"];
+    return exactOrSub.some((k) => t.includes(k));
+  }
+
+  function buildFullTranscript() {
+    const parts = [buildHeaderText(), ""];
+    qaTurns.forEach((turn, idx) => {
+      const n = idx + 1;
+      parts.push(`Q${n} : ${turn.q}`);
+      parts.push(`A${n} : ${turn.a}`);
+      parts.push("");
+    });
+    if (!qaEnded) {
+      const nextN = qaTurns.length + 1;
+      parts.push(`추가 문의는 Q${nextN}에 써주십시요`);
+      parts.push("");
+    }
+    parts.push("AS신청하기 (구글 AS 신청폼 연결)");
+    parts.push(`유선 문의 : ${PHONE_NUM}`);
+    if (qaEnded) {
+      parts.push("");
+      parts.push(END_GREETING);
+    }
+    return parts.join("\n");
+  }
+
+  function renderResult() {
+    resultCard.style.display = "flex";
+    chatFeed.innerHTML = "";
+
+    qaTurns.forEach((turn, idx) => {
+      const n = idx + 1;
+      const u = document.createElement("div");
+      u.className = "msg user";
+      u.innerHTML = `<div class="msg-meta">소비자 문의 (Q${n})</div>`;
+      const ut = document.createElement("div");
+      ut.textContent = `Q${n} : ${turn.q}`;
+      u.appendChild(ut);
+
+      const b = document.createElement("div");
+      b.className = "msg bot";
+      b.innerHTML = `<div class="msg-meta">JAVS AI 답변 (A${n})</div>`;
+      const bt = document.createElement("div");
+      const nextAsk = (!qaEnded && idx === qaTurns.length - 1) ? `\n\n추가 문의는 Q${n + 1}에 써주십시요` : "";
+      bt.textContent = `A${n} : ${turn.a}${nextAsk}`;
+      b.appendChild(bt);
+
+      chatFeed.appendChild(u);
+      chatFeed.appendChild(b);
+    });
+
+    const nextN = qaTurns.length + 1;
+    const followUpLabel = $("followUpLabel");
+    if (followUpLabel) {
+      followUpLabel.textContent = `추가 문의는 Q${nextN}에 써주십시요`;
+    }
+
+    const endGreetingBox = $("endGreetingBox");
+    if (qaEnded) {
+      endGreetingBox.textContent = END_GREETING;
+      endGreetingBox.style.display = "block";
+    } else {
+      endGreetingBox.style.display = "none";
+    }
+
+    draftBox.value = buildFullTranscript();
+    resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function saveHistory(inquiryText, draft) {
+    const id = "javs_ai_h_" + Date.now();
+    const now = new Date();
+    const ts = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+    const item = {
+      id, ts,
+      product: getProduct(),
+      question: questionEl.value.trim() || "(내용 없음)",
+      inquiryText,
+      draft
+    };
+    try { localStorage.setItem(id, JSON.stringify(item)); } catch (e) {}
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const items = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("javs_ai_h_")) {
+          const obj = JSON.parse(localStorage.getItem(k) || "null");
+          if (obj && obj.id) items.push(obj);
+        }
+      }
+    } catch (e) {}
+    items.sort((a, b) => (b.id > a.id ? 1 : -1));
+    histCount.textContent = items.length ? (showAllHistory ? `전체 ${items.length}건` : `1 / ${items.length}건`) : "0건";
+    const toggleBtn = $("toggleAllHistBtn");
+    if (toggleBtn) toggleBtn.textContent = showAllHistory ? "1건만 보기" : "전체 보기";
+    if (!items.length) {
+      histList.innerHTML = '<div class="empty">아직 저장된 상담 기록이 없어요.</div>';
+      return;
+    }
+    histList.innerHTML = "";
+    (showAllHistory ? items : items.slice(0, 1)).forEach((it) => {
+      const box = document.createElement("div");
+      box.className = "hist-item";
+      const top = document.createElement("div");
+      top.className = "hist-top";
+      const title = document.createElement("div");
+      title.className = "hist-title";
+      title.textContent = `${it.product} · ${it.question}`;
+      const time = document.createElement("div");
+      time.className = "hist-time";
+      time.textContent = it.ts;
+      top.appendChild(title);
+      top.appendChild(time);
+      const body = document.createElement("div");
+      body.className = "hist-body";
+      body.textContent = it.draft || it.inquiryText;
+      top.addEventListener("click", () => box.classList.toggle("open"));
+      box.appendChild(top);
+      box.appendChild(body);
+      histList.appendChild(box);
+    });
+  }
+
+  productEl.addEventListener("change", () => {
+    productCustomEl.style.display = productEl.value === "직접입력" ? "block" : "none";
+    renderCategoryChips();
+  });
+
+  renderCategoryChips();
+
+  photosEl.addEventListener("change", () => {
+    selectedPhotos = Array.from(photosEl.files || []);
+    photoCountEl.textContent = selectedPhotos.length ? `사진 ${selectedPhotos.length}장 선택됨` : "선택된 사진 없음 (미리보기 전용)";
+    thumbsEl.innerHTML = "";
+    selectedPhotos.slice(0, 4).forEach((f) => {
+      const url = URL.createObjectURL(f);
+      const img = document.createElement("img");
+      img.className = "thumb";
+      img.src = url;
+      img.alt = "첨부 사진";
+      thumbsEl.appendChild(img);
+    });
+  });
+
+  $("askBtn").addEventListener("click", () => {
+    const q = questionEl.value.trim() || "(문의 내용 미입력)";
+    qaTurns = [{ q, a: buildAnswerBody(q) }];
+    qaEnded = false;
+    renderResult();
+    const transcript = buildFullTranscript();
+    saveHistory(buildHeaderText(), transcript);
+    showStatus("Q1 / A1 답변을 만들었어요. 추가 문의가 없으시면 '없습니다' 입력 또는 종료 버튼을 눌러 주세요.");
+  });
+
+  $("followUpBtn").addEventListener("click", () => {
+    const q = followUpQEl.value.trim();
+    if (!q) {
+      showStatus("추가 문의 내용을 적어 주세요.");
+      followUpQEl.focus();
+      return;
+    }
+    if (isNoMoreQuestion(q)) {
+      qaEnded = true;
+      followUpQEl.value = "";
+      renderResult();
+      saveHistory(buildHeaderText(), buildFullTranscript());
+      showStatus(END_GREETING);
+      return;
+    }
+    qaEnded = false;
+    qaTurns.push({ q, a: buildAnswerBody(q) });
+    followUpQEl.value = "";
+    renderResult();
+    saveHistory(buildHeaderText(), buildFullTranscript());
+    showStatus(`Q${qaTurns.length} / A${qaTurns.length} 답변을 이어서 작성했어요.`);
+  });
+
+  $("noMoreBtn").addEventListener("click", () => {
+    if (!qaTurns.length) {
+      const q = questionEl.value.trim() || "(문의 내용 미입력)";
+      qaTurns = [{ q, a: buildAnswerBody(q) }];
+    }
+    qaEnded = true;
+    followUpQEl.value = "";
+    renderResult();
+    saveHistory(buildHeaderText(), buildFullTranscript());
+    showStatus(END_GREETING);
+  });
+
+  $("endQaBtn").addEventListener("click", () => {
+    resultCard.style.display = "none";
+    showStatus("상담 결과 창을 닫았어요.");
+  });
+
+  $("closeResultBtn").addEventListener("click", () => {
+    resultCard.style.display = "none";
+    showStatus("상담 결과 창을 닫았어요.");
+  });
+
+  $("sendQaBtn").addEventListener("click", () => {
+    if (!qaTurns.length) {
+      const q = questionEl.value.trim() || "(문의 내용 미입력)";
+      qaTurns = [{ q, a: buildAnswerBody(q) }];
+    }
+    renderResult();
+    const transcript = buildFullTranscript();
+    saveHistory(buildHeaderText(), transcript);
+
+    const payload = {
+      type: "JAVS-QA",
+      createdAt: new Date().toISOString(),
+      product: getProduct(),
+      source: sourceEl.value.trim(),
+      downstream: downstreamEl.value.trim(),
+      turns: qaTurns,
+      ended: qaEnded,
+      asFormUrl: AS_URL,
+      phone: PHONE_NUM,
+      closingGreeting: END_GREETING,
+      transcript
+    };
+    const textContent = `[JAVS-QA]\n${transcript}\n\n[JSON]\n${JSON.stringify(payload, null, 2)}`;
+    const blob = new Blob([textContent], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `JAVS-QA_${new Date().toISOString().slice(0,19).replace(/[:T]/g,"-")}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showStatus("JAVS QA 연동 파일(.txt)을 공유 창으로 넘겼어요. JAVS QA 앱을 선택하세요!");
+  });
+
+  $("selectDraftBtn").addEventListener("click", () => {
+    draftBox.focus();
+    draftBox.select();
+    try { draftBox.setSelectionRange(0, draftBox.value.length); } catch (e) {}
+    showStatus("초안을 전체 선택했어요. 길게 눌러 복사하세요.");
+  });
+
+  $("toggleAllHistBtn").addEventListener("click", () => {
+    showAllHistory = !showAllHistory;
+    renderHistory();
+  });
+
+  $("exportHistBtn").addEventListener("click", () => {
+    const items = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("javs_ai_h_")) {
+          const obj = JSON.parse(localStorage.getItem(k) || "null");
+          if (obj && obj.id) items.push(obj);
+        }
+      }
+    } catch (e) {}
+    if (!items.length) {
+      showStatus("저장된 상담 기록이 없어요.");
+      return;
+    }
+    items.sort((a, b) => (b.id > a.id ? 1 : -1));
+    const body = items.map((it, idx) => `=== ${idx + 1}. ${it.ts} | ${it.product} ===\n${it.draft || it.inquiryText}\n`).join("\n");
+    const blob = new Blob(["\uFEFF" + body], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `JAVS-AI_상담기록_${new Date().toISOString().slice(0,10)}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showStatus(`전체 상담 기록 ${items.length}건을 파일로 내보냈어요.`);
+  });
+
+  renderHistory();
+})();
+</script>
+</body>
+</html>
