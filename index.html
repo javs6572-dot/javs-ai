@@ -278,6 +278,7 @@
       <label class="label" for="product"><span class="num">1.</span> 사용 JAVS제품 :</label>
       <select id="product">
         <option value="">제품을 선택해 주세요</option>
+        <option value="Audio 일반문의">Audio 일반문의</option>
         <option value="OreUm-U">OreUm-U</option>
         <option value="TamRa DAC">TamRa DAC</option>
         <option value="AreTe DAC">AreTe DAC</option>
@@ -468,6 +469,7 @@
   }
 
   const PRODUCT_CATEGORIES = {
+    "Audio 일반문의": ["기기 구성·매칭", "디지털/아날로그 연결", "PCM·DSD·샘플레이트", "노이즈·접지 문의", "케이블·액세서리 추천", "구매·제품 추천", "직접쓰기"],
     "X5-DDC-Femto": ["기능문의", "USB 입력안됨", "Digital 출력안됨", "클럭 제너레이터 작동안됨", "직접쓰기"],
     "X5 DAC": ["기능문의", "USB 입력안됨", "Digital 입력불량", "Analog 출력불량", "소리안남", "직접쓰기"],
     "X5-HPA": ["기능문의", "Analog 입력안됨", "Analog 출력안됨", "헤드폰 출력불량", "볼륨불량", "직접쓰기"],
@@ -625,6 +627,15 @@
   }
 
   const PRODUCT_MANUAL_DB = {
+    "Audio 일반문의": [
+      "[오디오 일반·시스템 구성 안내]",
+      "- 기본 신호 흐름 : 소스기기(PC/스트리머/CDT) → [DDC: 디지털 리클럭/변환] → [DAC: 디지털→아날로그 변환] → [앰프/헤드폰앰프] → 스피커/헤드폰",
+      "- 디지털 연결 : USB(PC/스마트폰) · COAX(동축) · OPT(광) · I2S(HDMI, 제조사별 핀 배열 확인 필수)",
+      "- 아날로그 연결 : RCA(언밸런스) · XLR(밸런스) / 헤드폰 3.5mm·6.35mm·4.4mm·XLR 4pin",
+      "- 공식 자료·펌웨어 : " + CAFE_URL,
+      "- 권장 USB 케이블 : 본사 직판 AM to AM 1.5M 은도금 케이블 (" + CABLE_URL + ")",
+      "- 제품구매링크 : 5D5 마트 " + SHOP_URL
+    ],
     "OreUm-U": [
       "[공식 매뉴얼·사양 기준] OreUm-U (USB DDC / Femto 리클럭 업샘플링)",
       "- 입력 샘플레이트 : USB·I2S PCM 44.1~768kHz / DSD64~512(DoP256), COAX PCM 44.1~384kHz / DoP64~128, OPT PCM 44.1~192kHz / DoP64",
