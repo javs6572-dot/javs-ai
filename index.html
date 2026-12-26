@@ -359,6 +359,16 @@
       <button type="button" class="btn-main" id="followUpBtn">추가 질문 보내기</button>
       <button type="button" class="btn-sub" id="endQaBtn">닫기</button>
     </div>
+    <div class="field" style="padding:12px;border-radius:12px;background:rgba(243,124,2,0.06);border:1px solid rgba(243,124,2,0.28)">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+        <label class="label" for="extraAnswerInput" style="margin:0;color:var(--ink)"><strong>추가 답변</strong> (내 답변 DB 저장)</label>
+        <span class="section-sub" id="customDbCount">저장 0건</span>
+      </div>
+      <textarea id="extraAnswerInput" placeholder="직접 보충·교정하실 답변을 적어 주세요. 저장하면 비슷한 문의 때 자동으로 반영됩니다."></textarea>
+      <div class="actions" style="margin-top:8px">
+        <button type="button" class="btn-main" id="saveExtraAnswerBtn" style="background:var(--accent);color:#111">추가 답변 DB 저장</button>
+      </div>
+    </div>
     <div class="as-row" style="flex-wrap:wrap;gap:10px">
       <span><strong>AS 신청 · 유선 문의</strong> (031-291-8130)</span>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -632,9 +642,9 @@
       "- 기본 신호 흐름 : 소스기기(PC/스트리머/CDT) → [DDC: 디지털 리클럭/변환] → [DAC: 디지털→아날로그 변환] → [앰프/헤드폰앰프] → 스피커/헤드폰",
       "- 디지털 연결 : USB(PC/스마트폰) · COAX(동축) · OPT(광) · I2S(HDMI, 제조사별 핀 배열 확인 필수)",
       "- 아날로그 연결 : RCA(언밸런스) · XLR(밸런스) / 헤드폰 3.5mm·6.35mm·4.4mm·XLR 4pin",
-      "- 공식 자료·펌웨어 : " + CAFE_URL,
-      "- 권장 USB 케이블 : 본사 직판 AM to AM 1.5M 은도금 케이블 (" + CABLE_URL + ")",
-      "- 제품구매링크 : 5D5 마트 " + SHOP_URL
+      `(참조링크: ${CAFE_URL})`,
+      `- 권장 USB 케이블 : 본사 직판 AM to AM 1.5M 은도금 케이블 (참조링크: ${CABLE_URL})`,
+      `제품구매링크 : 5D5 마트 ${SHOP_URL}`
     ],
     "OreUm-U": [
       "[공식 매뉴얼·사양 기준] OreUm-U (USB DDC / Femto 리클럭 업샘플링)",
@@ -642,7 +652,8 @@
       "- 출력 샘플레이트 : I2S PCM 44.1~768kHz / DSD64~512(DoP256), COAX PCM 44.1~384kHz / DoP64~128, OPT PCM 44.1~192kHz / DoP64",
       "- I2S 모드 : JAVS LINK3 / PS Audio 전환 지원, (옵션) BT 모듈 장착 시 블루투스 입력",
       "- 전원/크기/무게 : DC 12V/2A(D-Clean 내장) / W150×H62×D210mm / 1.1kg",
-      "- 특징 : 디지털 전용 기기(아날로그 음성 출력 없음)"
+      "- 특징 : 디지털 전용 기기(아날로그 음성 출력 없음)",
+      "(참조링크: https://zionote.com/javs/oreum-u/)"
     ],
     "TamRa DAC": [
       "[공식 매뉴얼·사양 기준] TamRa DAC (모듈형 DAC / 헤드폰 앰프)",
@@ -650,7 +661,8 @@
       "- 동축(COAX) 입력 : PCM 44.1~768kHz, DSD64~DoP256 / 광(OPT) 입력 : PCM 44.1~192kHz, DSD64",
       "- 아날로그 출력 : RCA(최대 2Vrms), 헤드폰 4.4mm·6.35mm(최대 5Vrms, 1개만 연결)",
       "- 크기/무게 : W150×D210×H56mm / 1.5kg (DAC 모듈 포함)",
-      "- 조작/확장 : 우측 노브 1초 MUTE, USB-C 펌웨어 업데이트, 교체형 DAC·OP AMP 모듈"
+      "- 조작/확장 : 우측 노브 1초 MUTE, USB-C 펌웨어 업데이트, 교체형 DAC·OP AMP 모듈",
+      "(참조링크: https://zionote.com/javs/tamra-dac/)"
     ],
     "AreTe DAC": [
       "[공식 매뉴얼·사양 기준] AreTe DAC (모듈형 레퍼런스 DAC)",
@@ -658,15 +670,17 @@
       "- 동축-1 : PCM 44.1~768kHz / DSD64~DoP256 (동축-2 MQA: 192kHz/DSD64)",
       "- AES/EBU : PCM 44.1~384kHz / DSD64~DoP256, 광(OPT) : PCM 44.1~192kHz / DSD64",
       "- 아날로그 출력 : RCA·XLR 상시 동시 출력(고정 출력)",
-      "- 전원/크기/무게 : DC 12V/5A 이상 / W215×D330×H90mm / 3.85kg"
+      "- 전원/크기/무게 : DC 12V/5A 이상 / W215×D330×H90mm / 3.85kg",
+      "(참조링크: https://zionote.com/javs/javs-arete-dac/)"
     ],
     "AreTe HPA": [
       "[공식 매뉴얼·사양 기준] AreTe HPA (헤드폰 앰프 / 프리앰프)",
-      "- 입력 : RCA (1~4Vrms), XLR (4~8Vrms)",
-      "- 출력 : 헤드폰(밸런스 10Vrms / 언밸런스 5Vrms, 최대 11W @16Ω), Pre Out(RCA 2.75Vrms / XLR 5.5Vrms)",
-      "- GAIN : 헤드폰단·프리단 공통 출력 크기 조절",
+      "- 입력 : RCA (1~4Vrms), XLR (4~8Vrms) (Page 8)",
+      "- 출력 : 헤드폰(밸런스 10Vrms / 언밸런스 5Vrms, 최대 11W @16Ω), Pre Out(RCA 2.75Vrms / XLR 5.5Vrms) (Page 8)",
+      "- GAIN : 헤드폰단·프리단 공통 출력 크기 조절 (Page 4)",
       "- IMP(출력 임피던스) : Lz 0.2Ω / Mz 32Ω / Hz 120Ω (3단계)",
-      "- Bass Impact : IMP 버튼 길게 누름(B1~B3)"
+      "- Bass Impact : IMP 버튼 길게 누름(B1~B3) (Page 4)",
+      "(참조링크: https://cafe.naver.com/javsaudio/20183)"
     ],
     "X5-DDC-Femto": [
       "[공식 매뉴얼·사양 기준] X5-DDC-Femto (펨토 클럭 USB DDC)",
@@ -674,14 +688,16 @@
       "- 출력 샘플레이트 : OPT/COAX PCM 24bit/192kHz, JAVS Link3(I2S) PCM 32bit/192kHz · DSD Native256(DoP256)",
       "- DXD : 32bit 352.8/384kHz / 리클럭 선택 : 1x · PCM · DSD",
       "- 전원/크기/무게 : DC 12V/2A / 107×170×60mm / 2.5kg",
-      "- 참고 : 윈도우 환경은 JAVS 공식 통합 드라이버 설치 필요, 디지털 전용 기기"
+      "- 참고 : 윈도우 환경은 JAVS 공식 통합 드라이버 설치 필요, 디지털 전용 기기",
+      "(참조링크: https://zionote.com/javs/javs-x5ddcfemto/)"
     ],
     "X5 DAC": [
       "[공식 매뉴얼·사양 기준] X5-DAC-Femto (AK4497EQ · 헤드폰 앰프 통합 DAC)",
       "- 최대 입력 샘플레이트 : USB(A/B/miniUSB) PCM 32bit/384kHz · DSD Native256(DoP128), OPT/COAX PCM 32bit/192kHz, JAVS Link3(I2S) PCM 32bit/192kHz · DSD Native256(DoP256)",
       "- DAC 칩 : AKM AK4497EQ (SNR 128dB, THD+N -116dB)",
       "- 아날로그 출력 : RCA(고정/가변, 최대 2.5Vrms), 3.5mm 헤드폰(±10Vpp @160Ω, 출력 임피던스 2Ω)",
-      "- 전원/크기/무게 : DC 12V/2A / 107×230×60mm / 3.0kg"
+      "- 전원/크기/무게 : DC 12V/2A / 107×230×60mm / 3.0kg",
+      "(참조링크: https://zionote.com/javs/javs-x5dacfemto/)"
     ],
     "X5-HPA": [
       "[공식 매뉴얼·사양 기준] X5-HPA (Class A 풀밸런스 헤드폰 앰프 / 프리앰프)",
@@ -691,45 +707,50 @@
       "- IMP(출력 임피던스) : L(0.1Ω) / M(33Ω) / H(120Ω) 3단계, INPUT GAIN : x6dB / x12dB",
       "- 볼륨(J-Volume) : Vxx(노브) / Rxx(리모컨, V00으로 두면 리모컨 모드 전환)",
       "- 전원/크기/무게 : DC 12V/2A / W107×H130×D290mm / 2.4kg",
-      "- 주의 : 밸런스(4pin·4.4mm) 2곳 또는 싱글(3.5mm·6.35mm) 2곳 동시 연결 금지, 4.4mm→언밸런스 변환젠더 사용 금지"
+      "- 주의 : 밸런스(4pin·4.4mm) 2곳 또는 싱글(3.5mm·6.35mm) 2곳 동시 연결 금지, 4.4mm→언밸런스 변환젠더 사용 금지",
+      "(참조링크: https://zionote.com/javs/javs-x5-hpa/)"
     ],
     "X70-DAC": [
       "[공식 매뉴얼·사양 기준] X70-DAC (MQA/Femto DAC · 헤드폰 프리)",
       "- 최대 입력 샘플레이트 : USB-A·USB-B PCM 44.1~384kHz · DSD512(DoP) · MQA Full Decode",
       "- 동축(COAX)·AES/EBU·I2S(JAVS LINK) : PCM 44.1~384kHz · DSD512 / 광(OPT) : PCM 44.1~192kHz",
       "- 아날로그 출력 : RCA(고정/가변), XLR(고정), 헤드폰(3.5mm/6.3mm, Lz 0.1Ω/Mz 33Ω/Hz 150Ω)",
-      "- 전원/크기 : DC 12V/2A 이상 / W215×D280×H60mm"
+      "- 전원/크기 : DC 12V/2A 이상 / W215×D280×H60mm",
+      "(참조링크: https://zionote.com/20220102-spdif-mqa-renderer-javs-x70-dac-mqa/)"
     ],
     "U-Clean / U-Clean Pro": [
       "[공식 매뉴얼·사양 기준] U-Clean / U-Clean Pro (USB 전원·신호 클리너)",
       "- 기능 : PC·소스기기와 DAC/DDC 사이에 연결해 USB 전원 노이즈를 줄여 줍니다.",
-      "- 점검 포인트 : PC 후면 USB 포트 직결(허브 제외) 및 케이블 교체 후 인식 여부를 확인해 주세요."
+      "- 점검 포인트 : PC 후면 USB 포트 직결(허브 제외) 및 케이블 교체 후 인식 여부를 확인해 주세요.",
+      `(참조링크: ${CAFE_URL})`
     ],
     "CleanPower LT": [
       "[공식 매뉴얼·사양 기준] CleanPower LT (LiFePO4 리튬인산철 배터리 전원)",
       "- 종류/출력 : 5V 모델(1A 약 14h / 2A 약 7h / 3A 약 4.5h) · 12V 모델(X5-DAC 0.6A 약 9~10h, X6/X7 1~1.2A 약 5~6h) — 전압 규격 혼용 절대 금지",
       "- 충전 어댑터 : 전용 DC 19V/6.3A 어댑터 필수 (장기간 미사용 보호모드 잠금 시 어댑터 연결 후 30분~1시간 대기)",
       "- 조작 : MODE 버튼 2초 길게 눌러 배터리/충전 모드 강제 전환, 이상 시 후면 RESET 버튼",
-      "- 주의 : 출력단 연결 기기 분리 후 벽면 콘센트 직결로 단독 충전 확인"
+      "- 주의 : 출력단 연결 기기 분리 후 벽면 콘센트 직결로 단독 충전 확인",
+      "(참조링크: https://zionote.com/javs/javs-clean-power-lite/)"
     ],
     "CleanPower 2": [
       "[공식 매뉴얼·사양 기준] CleanPower 2 (12V 인산철 배터리 전원공급장치)",
       "- 출력 : DC 12V 출력 2계통 + USB 5V(최대 4A) 전원 아이솔레이트 출력단",
       "- 충전/입력 : 24V 전용 충전 입력, 220~240V AC(50/60Hz, 100W 이하), 자동 배터리/충전 전환",
-      "- 크기/무게 : 215×275×65mm / 3.8kg (KC 인증: R-R-JNE-JAVS-POWER)"
+      "- 크기/무게 : 215×275×65mm / 3.8kg (KC 인증: R-R-JNE-JAVS-POWER)",
+      "(참조링크: https://www.yesav.co.kr/goods/goods_view.php?goodsNo=30344)"
     ],
     "J-DDC": [
       "[공식 매뉴얼·사양 기준] J-DDC Master Clock (리클럭·리샘플링 DDC)",
       "- 최대 입출력 샘플레이트 : COAX(동축)·I2S(HDMI) PCM 32bit/768kHz · DSD512(DoP256)",
       "- AES/EBU : PCM 32bit/384kHz · DSD256(DoP128) / OPT(광) : PCM 24bit/192kHz / BT 5.0(LDAC) : 24bit/96kHz",
       "- 출력 모드 : MODE1(x1/x2/x4/x8/x16 정배수), MODE2(PCM 고정), MODE3(DSD 고정)",
-      "- 크기/무게 : W215×D330×H90mm / 4.05kg (디지털 전용, 아날로그 출력 없음)"
+      "- 크기/무게 : W215×D330×H90mm / 4.05kg (디지털 전용, 아날로그 출력 없음)",
+      "(참조링크: https://zionote.com/javs/javs-j-ddc/)"
     ],
     "케이블 / 액세서리": [
       "[공식 안내 기준] JAVS 케이블·액세서리",
-      "- 권장 USB 케이블 : 본사 직판 AM to AM 1.5M 은도금 케이블",
-      `- 참조링크 : ${CABLE_URL}`,
-      `- 제품구매링크 : 5D5 마트 ${SHOP_URL}`
+      `- 권장 USB 케이블 : 본사 직판 AM to AM 1.5M 은도금 케이블 (참조링크: ${CABLE_URL})`,
+      `제품구매링크 : 5D5 마트 ${SHOP_URL}`
     ]
   };
 
@@ -739,7 +760,7 @@
       answer: [
         "[JAVS 카페 공식 답변 누적] OreUm-ST 출시 현황",
         "- 개발은 완료되었으나 스트리밍 모듈 라이선스 비용 협의 문제로 출시가 임시 보류 상태입니다. (인증 진행 중 단계가 아니며, 협의 결과에 따라 모듈 변경 재개발 가능성이 있습니다.)",
-        "- 참조링크 : https://cafe.naver.com/javsaudio/20130"
+        "(참조링크: https://cafe.naver.com/javsaudio/20130)"
       ]
     },
     {
@@ -749,7 +770,7 @@
         "1) 오디오용 USB 케이블을 분리하고 다른 USB 포트로 옮겨 연결해 주세요.",
         "2) 공지 12082의 Driver.zip을 관리자 모드로 재설치하거나, 장치관리자에서 드라이버 폴더를 직접 지정해 주세요.",
         "3) 펌웨어 업데이트는 USB-C 단자 전용이며, USB-B는 오디오 재생 전용입니다.",
-        "- 참조링크 : https://cafe.naver.com/javsaudio/12082"
+        "(참조링크: https://cafe.naver.com/javsaudio/12082)"
       ]
     },
     {
@@ -761,7 +782,7 @@
         "- PCM1792A / PCM1795 : 차분하고 단정한 성향",
         "- PCM1702 R2R : 촉촉·묵직·두툼한 진공관식 배음",
         "- AD1862N R2R : 고역이 시원한 스튜디오 질감 (AD1862N+OPA827, PCM1704 R2R은 해상도 보완)",
-        "- 참조링크 : https://cafe.naver.com/javsaudio/19131"
+        "(참조링크: https://cafe.naver.com/javsaudio/19131)"
       ]
     },
     {
@@ -771,7 +792,7 @@
         "- 지원 코덱 : PCM 24bit/96kHz, AAC / SBC / aptX / LDAC (aptX HD·Adaptive·Lossless 미지원) (Page 2, Page 16)",
         "- 페어링 : 버튼을 3~5초 눌러 30초간 유지해 연결해 주세요 (Page 14~15).",
         "- 연결 안 될 때 : BT Erase → 전원 5초 끄기 → 재페어링 순서로 시도해 주세요 (FAQ 19134).",
-        "- 참조링크 : https://cafe.naver.com/javsaudio/19134"
+        "(참조링크: https://cafe.naver.com/javsaudio/19134)"
       ]
     },
     {
@@ -780,7 +801,8 @@
         "[JAVS 카페 공식 답변 누적] J-DDC 전원·리셋·배터리 안내",
         "- 전면 왼쪽 POWER / INPUT SELECT 노브 : 1~2초 누름(전원 ON/OFF), 5초 이상 누름(Firmware Reset / 기존 펌웨어 복귀) (Page 2, Page 15).",
         "- 내장 인산철 배터리 : 6V 12A(72W), 완충 시 약 24~26시간 사용 (Page 17).",
-        "- USB-C 단자는 펌웨어 업데이트 전용이며 음원 재생에는 사용하지 않습니다 (Page 16)."
+        "- USB-C 단자는 펌웨어 업데이트 전용이며 음원 재생에는 사용하지 않습니다 (Page 16).",
+        "(참조링크: https://cafe.naver.com/javsaudio/20223)"
       ]
     },
     {
@@ -789,7 +811,7 @@
         "[JAVS 카페 공식 답변 누적] OreUm-U ↔ TamRa DAC 연결 권장 설정",
         "- I2S(HDMI) : 1. PCM 32BIT(P32) / OreUm-U(SPDIF Output BITs→32Bit, DSD Output→DSD-PCM, I2S Output Mode→JAVS Output Mode) / TamRa(I2S Format→Javs Link) → 32bit·Native DSD512",
         "- 동축/광(COAX/OPT) : 3. DOP 32BIT(D32) / OreUm-U(SPDIF DSD Output→DSD->DOP) → 동축 최대 768kHz·DoP256, 광 최대 192kHz·DSD64(DoP64)",
-        "- 참조링크 : https://cafe.naver.com/javsaudio/19841"
+        "(참조링크: https://cafe.naver.com/javsaudio/19841)"
       ]
     },
     {
@@ -797,14 +819,15 @@
       answer: [
         "[JAVS 카페 공식 답변 누적] MQA 풀디코딩 지원 안내",
         "- OreUm-U도 XMOS 펌웨어를 MQA용으로 변경하면 J-DDC와 동일하게 풀디코딩이 가능합니다.",
-        "- 참조링크 : https://cafe.naver.com/javsaudio/20187"
+        "(참조링크: https://cafe.naver.com/javsaudio/20187)"
       ]
     },
     {
       match: ["x6-dac", "x6 dac"],
       answer: [
         "[공식 수입사 자료 누적] X6-DAC Femto I2S 입력",
-        "- JAVS LINK 3 입력 : 최대 32bit/384kHz, DSD Native 256 / DoP 256 (참조: zionote.com)"
+        "- JAVS LINK 3 입력 : 최대 32bit/384kHz, DSD Native 256 / DoP 256",
+        "(참조링크: https://zionote.com/javs/)"
       ]
     },
     {
@@ -812,10 +835,61 @@
       answer: [
         "[JAVS 카페 공식 답변 누적] TamRa DAC USB 단자·동봉 케이블",
         "- 후면 USB 3.0 B Type·USB 2.0 A Type이 음원 입력 전용이며, USB-C는 펌웨어 업데이트 전용으로 PC 음원 입력은 되지 않습니다 (Page 2).",
-        "- 기본 동봉 : USB A to B 1.5M, USB C to A 1M(OTG·FW Update용) (Page 13)."
+        "- 기본 동봉 : USB A to B 1.5M, USB C to A 1M(OTG·FW Update용) (Page 13).",
+        "(참조링크: https://cafe.naver.com/javsaudio/20221)"
       ]
     }
   ];
+
+  function loadCustomDb() {
+    const list = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("javs_ai_custom_db_")) {
+          const obj = JSON.parse(localStorage.getItem(k) || "null");
+          if (obj && obj.answer) list.push(obj);
+        }
+      }
+    } catch (e) {}
+    list.sort((a, b) => (b.id > a.id ? 1 : -1));
+    const el = $("customDbCount");
+    if (el) el.textContent = `저장 ${list.length}건`;
+    return list;
+  }
+
+  function findCustomDbMatch(prod, questionText) {
+    const q = (questionText || "").trim().toLowerCase();
+    if (!q || q === "(문의 내용 미입력)") return null;
+    const list = loadCustomDb();
+    return list.find((item) => {
+      const sameProd = !item.product || item.product === prod || item.product === "Audio 일반문의";
+      const iq = (item.question || "").trim().toLowerCase();
+      return sameProd && iq && (iq.includes(q) || q.includes(iq));
+    }) || null;
+  }
+
+  function appendLinkifiedText(container, text) {
+    const urlRe = /(https?:\/\/[^\s)<>]+)/g;
+    let lastIdx = 0;
+    let m;
+    while ((m = urlRe.exec(text)) !== null) {
+      if (m.index > lastIdx) {
+        container.appendChild(document.createTextNode(text.slice(lastIdx, m.index)));
+      }
+      const a = document.createElement("a");
+      a.href = m[1];
+      a.textContent = m[1];
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.style.cssText = "color:#0a58ca;text-decoration:underline;word-break:break-all;font-weight:700";
+      container.appendChild(a);
+      lastIdx = urlRe.lastIndex;
+    }
+    if (lastIdx < text.length) {
+      container.appendChild(document.createTextNode(text.slice(lastIdx)));
+    }
+  }
 
   function buildAnswerBody(questionText) {
     const prod = getProduct();
@@ -828,6 +902,10 @@
     }
 
     const lines = [];
+    const customHit = findCustomDbMatch(prod, questionText);
+    if (customHit) {
+      lines.push(`[대표님 추가 답변 · DB 저장본 (${customHit.ts})]`, customHit.answer, "");
+    }
     const cafeHit = CAFE_FAQ_DB.find((item) => item.match.some((k) => lower.includes(k)));
     if (cafeHit) {
       lines.push(...cafeHit.answer, "");
@@ -1027,7 +1105,7 @@
       b.innerHTML = `<div class="msg-meta">JAVS AI 답변 (A${n})</div>`;
       const bt = document.createElement("div");
       const nextAsk = (!qaEnded && idx === qaTurns.length - 1) ? `\n\n추가 문의는 Q${n + 1}에 써주십시요` : "";
-      bt.textContent = `A${n} : ${turn.a}${nextAsk}`;
+      appendLinkifiedText(bt, `A${n} : ${turn.a}${nextAsk}`);
       b.appendChild(bt);
 
       chatFeed.appendChild(u);
@@ -1296,6 +1374,30 @@
     showStatus(`상담 기록 ${keys.length}건을 모두 삭제했어요.`);
   });
 
+  $("saveExtraAnswerBtn").addEventListener("click", () => {
+    const ans = ($("extraAnswerInput").value || "").trim();
+    if (!ans) {
+      showStatus("저장할 추가 답변 내용을 입력해 주세요.");
+      return;
+    }
+    const prod = getProduct();
+    const lastQ = qaTurns.length ? qaTurns[qaTurns.length - 1].q : (questionEl.value.trim() || "일반 문의");
+    const ts = new Date().toLocaleString("ko-KR", { hour12: false }).slice(0, 16);
+    const id = "javs_ai_custom_db_" + Date.now();
+    try {
+      localStorage.setItem(id, JSON.stringify({ id, product: prod, question: lastQ, answer: ans, ts }));
+    } catch (e) {}
+    if (qaTurns.length) {
+      qaTurns[qaTurns.length - 1].a += `\n\n[대표님 추가 답변 · ${ts}]\n${ans}`;
+      renderResult();
+      saveHistory(buildHeaderText(), buildFullTranscript());
+    }
+    $("extraAnswerInput").value = "";
+    loadCustomDb();
+    showStatus("추가 답변을 DB에 저장했어요! 앞으로 비슷한 문의에 자동 반영돼요.");
+  });
+
+  loadCustomDb();
   renderHistory();
 })();
 </script>
