@@ -827,6 +827,33 @@
       }
       lines.push("위 점검으로 해결되지 않으시면 증상 사진·연결 기기명과 함께 아래 AS 신청 또는 유선 문의를 이용해 주세요.");
     }
+    const hasProduct = Boolean(productEl.value && (productEl.value !== "직접입력" || productCustomEl.value.trim()));
+    const isEmptyQ = !questionText || questionText === "(문의 내용 미입력)";
+    const missingNums = [];
+
+    if (isEmptyQ) {
+      missingNums.push("4번");
+    } else {
+      const needsProd = isFuncQuery || lower.includes("고장") || lower.includes("불량") || lower.includes("수리") || lower.includes("무음") || lower.includes("안나") || lower.includes("안 나") || lower.includes("충전") || lower.includes("배터리") || lower.includes("클럭") || lower.includes("볼륨") || lower.includes("모듈") || lower.includes("op amp") || lower.includes("opamp") || lower.includes("인식");
+      const needsSrc = lower.includes("호환") || lower.includes("드라이버") || lower.includes("인식") || lower.includes("맥") || lower.includes("mac") || lower.includes("윈도우") || lower.includes("안드로이드") || lower.includes("아이폰") || lower.includes("스마트폰");
+      const needsDown = lower.includes("매칭") || lower.includes("임피던스") || lower.includes("게인") || lower.includes("뒷단") || (lower.includes("호환") && (lower.includes("헤드폰") || lower.includes("이어폰") || lower.includes("앰프") || lower.includes("스피커")));
+
+      if (!hasProduct && needsProd && !lower.includes("추천") && !lower.includes("구매") && !lower.includes("가격")) {
+        missingNums.push("1번");
+      }
+      if (!src && needsSrc && !lower.includes("추천") && !lower.includes("구매") && !lower.includes("가격")) {
+        missingNums.push("2번");
+      }
+      if (!down && needsDown && !lower.includes("기능문의")) {
+        missingNums.push("3번");
+      }
+    }
+
+    if (missingNums.length > 0) {
+      lines.push("");
+      lines.push(`${missingNums.join(", ")} 조건을 써주셔야 답변이 가능합니다.`);
+    }
+
     lines.push("");
     lines.push(AI_DISCLAIMER);
     return lines.join("\n");
