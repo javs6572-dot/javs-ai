@@ -345,12 +345,12 @@
   </section>
 
   <section class="card" id="resultCard" style="display:none">
-    <h2 class="section-title">JAVS AI 상담 결과 <span class="section-sub">Q1 / A1 연속 대화</span></h2>
+    <h2 class="section-title">JAVS AI 상담 결과 <span class="section-sub">문의1 / 답변1 연속 대화</span></h2>
     <div class="chat-feed" id="chatFeed"></div>
     <div id="endGreetingBox" class="greeting" style="display:none;font-weight:700;text-align:center"></div>
     <div class="field">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-        <label class="label" id="followUpLabel" for="followUpQ" style="margin:0">추가 문의는 Q2에 써주십시요</label>
+        <label class="label" id="followUpLabel" for="followUpQ" style="margin:0">추가 문의는 문의2에 써주십시요</label>
         <button type="button" class="chip" id="noMoreBtn" style="min-height:36px;padding:0 14px;background:var(--accent-soft);color:var(--accent);font-weight:700">없음</button>
       </div>
       <textarea id="followUpQ" placeholder="추가 문의를 적어 주세요."></textarea>
@@ -1122,13 +1122,13 @@
     const parts = [buildHeaderText(), ""];
     qaTurns.forEach((turn, idx) => {
       const n = idx + 1;
-      parts.push(`Q${n} : ${turn.q}`);
-      parts.push(`A${n} : ${turn.a}`);
+      parts.push(`문의${n} : ${turn.q}`);
+      parts.push(`답변${n} : ${turn.a}`);
       parts.push("");
     });
     if (!qaEnded) {
       const nextN = qaTurns.length + 1;
-      parts.push(`추가 문의는 Q${nextN}에 써주십시요`);
+      parts.push(`추가 문의는 문의${nextN}에 써주십시요`);
       parts.push("");
     }
     parts.push("AS신청하기 (구글 AS 신청폼 연결)");
@@ -1148,17 +1148,17 @@
       const n = idx + 1;
       const u = document.createElement("div");
       u.className = "msg user";
-      u.innerHTML = `<div class="msg-meta">소비자 문의 (Q${n})</div>`;
+      u.innerHTML = `<div class="msg-meta">소비자 문의 (문의${n})</div>`;
       const ut = document.createElement("div");
-      ut.textContent = `Q${n} : ${turn.q}`;
+      ut.textContent = `문의${n} : ${turn.q}`;
       u.appendChild(ut);
 
       const b = document.createElement("div");
       b.className = "msg bot";
-      b.innerHTML = `<div class="msg-meta">JAVS AI 답변 (A${n})</div>`;
+      b.innerHTML = `<div class="msg-meta">JAVS AI 답변 (답변${n})</div>`;
       const bt = document.createElement("div");
-      const nextAsk = (!qaEnded && idx === qaTurns.length - 1) ? `\n\n추가 문의는 Q${n + 1}에 써주십시요` : "";
-      appendLinkifiedText(bt, `A${n} : ${turn.a}${nextAsk}`);
+      const nextAsk = (!qaEnded && idx === qaTurns.length - 1) ? `\n\n추가 문의는 문의${n + 1}에 써주십시요` : "";
+      appendLinkifiedText(bt, `답변${n} : ${turn.a}${nextAsk}`);
       b.appendChild(bt);
 
       chatFeed.appendChild(u);
@@ -1168,7 +1168,7 @@
     const nextN = qaTurns.length + 1;
     const followUpLabel = $("followUpLabel");
     if (followUpLabel) {
-      followUpLabel.textContent = `추가 문의는 Q${nextN}에 써주십시요`;
+      followUpLabel.textContent = `추가 문의는 문의${nextN}에 써주십시요`;
     }
 
     const endGreetingBox = $("endGreetingBox");
@@ -1269,7 +1269,7 @@
     renderResult();
     const transcript = buildFullTranscript();
     saveHistory(buildHeaderText(), transcript);
-    showStatus("Q1 / A1 답변을 만들었어요. 추가 문의가 없으시면 '없습니다' 입력 또는 종료 버튼을 눌러 주세요.");
+    showStatus("문의1 / 답변1 답변을 만들었어요. 추가 문의가 없으시면 '없습니다' 입력 또는 종료 버튼을 눌러 주세요.");
   });
 
   $("followUpBtn").addEventListener("click", () => {
@@ -1292,7 +1292,7 @@
     followUpQEl.value = "";
     renderResult();
     saveHistory(buildHeaderText(), buildFullTranscript());
-    showStatus(`Q${qaTurns.length} / A${qaTurns.length} 답변을 이어서 작성했어요.`);
+    showStatus(`문의${qaTurns.length} / 답변${qaTurns.length} 답변을 이어서 작성했어요.`);
   });
 
   $("noMoreBtn").addEventListener("click", () => {
