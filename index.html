@@ -357,12 +357,12 @@
     </div>
     <div class="field" style="padding:12px;border-radius:12px;background:rgba(243,124,2,0.06);border:1px solid rgba(243,124,2,0.28)">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-        <label class="label" for="extraAnswerInput" style="margin:0;color:var(--ink)"><strong>추가 답변</strong> (내 답변 DB 저장)</label>
+        <label class="label" for="extraAnswerInput" style="margin:0;color:var(--ink)"><strong>추가답변</strong></label>
         <span class="section-sub" id="customDbCount">저장 0건</span>
       </div>
-      <textarea id="extraAnswerInput" placeholder="직접 보충·교정하실 답변을 적어 주세요. 저장하면 비슷한 문의 때 자동으로 반영됩니다."></textarea>
+      <textarea id="extraAnswerInput" placeholder="직접 보충·교정하실 답변을 적어 주세요."></textarea>
       <div class="actions" style="margin-top:8px">
-        <button type="button" class="btn-main" id="saveExtraAnswerBtn" style="background:var(--accent);color:#111">추가 답변 DB 저장</button>
+        <button type="button" class="btn-main" id="saveExtraAnswerBtn" style="background:var(--accent);color:#111">추가답변 저장</button>
         <button type="button" class="btn-sub" id="cancelEditExtraBtn" style="display:none">수정 취소</button>
       </div>
       <div id="customDbList" style="margin-top:10px;display:flex;flex-direction:column;gap:6px"></div>
@@ -993,7 +993,7 @@
     const lines = [];
     const customHit = findCustomDbMatch(prod, questionText);
     if (customHit) {
-      lines.push(`[대표님 추가 답변 · DB 저장본 (${customHit.ts})]`, customHit.answer, "");
+      lines.push(`[대표님 추가답변 · ${customHit.ts}]`, customHit.answer, "");
     }
     const cafeHit = CAFE_FAQ_DB.find((item) => item.match.some((k) => lower.includes(k)));
     if (cafeHit) {
@@ -1393,9 +1393,33 @@
       const q = questionEl.value.trim() || "(문의 내용 미입력)";
       qaTurns = [{ q, a: buildAnswerBody(q) }];
     }
+    const pendingExtra = ($("extraAnswerInput").value || "").trim();
+    if (pendingExtra) {
+      const ts = new Date().toLocaleString("ko-KR", { hour12: false }).slice(0, 16);
+      const prod = getProduct();
+      const lastQ = qaTurns[qaTurns.length - 1].q;
+      const id = "javs_ai_custom_db_" + Date.now();
+      try {
+        localStorage.setItem(id, JSON.stringify({ id, product: prod, question: lastQ, answer: pendingExtra, ts }));
+      } catch (e) {}
+      qaTurns[qaTurns.length - 1].a += `\n\n[대표님 추가답변 · ${ts}]\n${pendingExtra}`;
+      $("extraAnswerInput").value = "";
+      loadCustomDb();
+    }
     renderResult();
     const transcript = buildFullTranscript();
     saveHistory(buildHeaderText(), transcript);
+
+    const extraAnswers = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("javs_ai_custom_db_")) {
+        try {
+          const item = JSON.parse(localStorage.getItem(k) || "{}");
+          if (item && item.answer) extraAnswers.push(item);
+        } catch (e) {}
+      }
+    }
 
     const payload = {
       type: "JAVS-QA",
@@ -1404,6 +1428,7 @@
       source: sourceEl.value.trim(),
       downstream: downstreamEl.value.trim(),
       turns: qaTurns,
+      extraAnswers,
       ended: qaEnded,
       asFormUrl: AS_URL,
       phone: PHONE_NUM,
@@ -1534,7 +1559,7 @@
         if (editingCustomDbId === item.id) {
           editingCustomDbId = null;
           $("extraAnswerInput").value = "";
-          $("saveExtraAnswerBtn").textContent = "추가 답변 DB 저장";
+          $("saveExtraAnswerBtn").textContent = "추가답변 저장";
           $("cancelEditExtraBtn").style.display = "none";
         }
         loadCustomDb();
@@ -1556,7 +1581,7 @@
   $("cancelEditExtraBtn").addEventListener("click", () => {
     editingCustomDbId = null;
     $("extraAnswerInput").value = "";
-    $("saveExtraAnswerBtn").textContent = "추가 답변 DB 저장";
+    $("saveExtraAnswerBtn").textContent = "추가답변 저장";
     $("cancelEditExtraBtn").style.display = "none";
     showStatus("수정을 취소했어요.");
   });
@@ -1564,7 +1589,7 @@
   $("saveExtraAnswerBtn").addEventListener("click", () => {
     const ans = ($("extraAnswerInput").value || "").trim();
     if (!ans) {
-      showStatus("저장할 추가 답변 내용을 입력해 주세요.");
+      showStatus("저장할 추가답변 내용을 입력해 주세요.");
       return;
     }
     const ts = new Date().toLocaleString("ko-KR", { hour12: false }).slice(0, 16);
@@ -1581,21 +1606,23 @@
       try { localStorage.setItem(editingCustomDbId, JSON.stringify(updated)); } catch (e) {}
       if (qaTurns.length) {
         const lastIdx = qaTurns.length - 1;
-        const marker = new RegExp(`\\[대표님 추가 답변[^\\]]*\\]\\n${(prev.answer || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`);
+        const marker = new RegExp(`\\[대표님 추가\\s*답변[^\\]]*\\]\\n${(prev.answer || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`);
         if (prev.answer && marker.test(qaTurns[lastIdx].a)) {
-          qaTurns[lastIdx].a = qaTurns[lastIdx].a.replace(marker, `[대표님 추가 답변 · ${updated.ts}]\n${ans}`);
+          qaTurns[lastIdx].a = qaTurns[lastIdx].a.replace(marker, `[대표님 추가답변 · ${updated.ts}]\n${ans}`);
         } else {
-          qaTurns[lastIdx].a += `\n\n[대표님 추가 답변 · ${updated.ts}]\n${ans}`;
+          qaTurns[lastIdx].a += `\n\n[대표님 추가답변 · ${updated.ts}]\n${ans}`;
         }
         renderResult();
         saveHistory(buildHeaderText(), buildFullTranscript());
+      } else {
+        saveHistory(buildHeaderText(), `${buildHeaderText()}\n\n문의 : ${updated.question}\n[대표님 추가답변 · ${updated.ts}]\n${ans}`);
       }
       editingCustomDbId = null;
-      $("saveExtraAnswerBtn").textContent = "추가 답변 DB 저장";
+      $("saveExtraAnswerBtn").textContent = "추가답변 저장";
       $("cancelEditExtraBtn").style.display = "none";
       $("extraAnswerInput").value = "";
       loadCustomDb();
-      showStatus("추가 답변을 수정해 DB에 저장했어요!");
+      showStatus("추가답변을 수정해 저장했어요!");
       return;
     }
     const prod = getProduct();
@@ -1605,13 +1632,15 @@
       localStorage.setItem(id, JSON.stringify({ id, product: prod, question: lastQ, answer: ans, ts }));
     } catch (e) {}
     if (qaTurns.length) {
-      qaTurns[qaTurns.length - 1].a += `\n\n[대표님 추가 답변 · ${ts}]\n${ans}`;
+      qaTurns[qaTurns.length - 1].a += `\n\n[대표님 추가답변 · ${ts}]\n${ans}`;
       renderResult();
       saveHistory(buildHeaderText(), buildFullTranscript());
+    } else {
+      saveHistory(buildHeaderText(), `${buildHeaderText()}\n\n문의 : ${lastQ}\n[대표님 추가답변 · ${ts}]\n${ans}`);
     }
     $("extraAnswerInput").value = "";
     loadCustomDb();
-    showStatus("추가 답변을 DB에 저장했어요! 아래 목록에서 언제든 수정·삭제할 수 있어요.");
+    showStatus("추가답변을 저장했어요! 상담기록에도 함께 남겼어요.");
   });
 
   loadCustomDb();
