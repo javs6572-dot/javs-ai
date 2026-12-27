@@ -325,7 +325,6 @@
 
     <div class="actions">
       <button type="button" class="btn-main" id="askBtn">AI 답변 받기</button>
-      <button type="button" class="btn-accent" id="sendQaBtn">JAVS QA로 보내기</button>
       <button type="button" class="btn-sub" id="closeResultBtn" style="flex:0 0 auto">닫기</button>
     </div>
     <div id="statusBar" class="status"></div>
@@ -391,7 +390,8 @@
       <span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">
         <span class="section-sub" id="histCount">0건</span>
         <button type="button" class="chip" id="toggleAllHistBtn" style="min-height:34px;padding:0 10px;font-size:12px">전체 보기</button>
-        <button type="button" class="chip" id="exportHistBtn" style="min-height:34px;padding:0 10px;font-size:12px">파일 저장</button>
+        <button type="button" class="chip" id="exportHistBtn" style="min-height:34px;padding:0 10px;font-size:12px">txt로 저장</button>
+        <a class="chip" id="saveDriveLink" href="prompt:JAVS AI 최근 상담기록을 구글 드라이브 JAVS AI/txt저장 폴더에 txt로 저장해 줘." style="min-height:34px;padding:0 10px;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;border-color:var(--accent);color:var(--accent)">드라이브 저장</a>
         <button type="button" class="chip" id="clearHistBtn" style="min-height:34px;padding:0 10px;font-size:12px;color:#d93025;border-color:rgba(217,48,37,0.35)">전체 삭제</button>
       </span>
     </h2>
@@ -1305,6 +1305,31 @@
       const body = document.createElement("div");
       body.className = "hist-body";
       body.textContent = it.draft || it.inquiryText;
+      const itemActions = document.createElement("div");
+      itemActions.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-top:8px";
+      const saveOneBtn = document.createElement("button");
+      saveOneBtn.type = "button";
+      saveOneBtn.className = "chip";
+      saveOneBtn.style.cssText = "min-height:32px;padding:0 10px;font-size:12px";
+      saveOneBtn.textContent = "txt로 저장";
+      saveOneBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const safeProd = (it.product || "JAVS").replace(/[^\w가-힣-]+/g, "_");
+        const safeTs = (it.ts || "").replace(/[^\d]+/g, "-").slice(0, 16) || Date.now();
+        const txt = `=== ${it.ts} | ${it.product} ===\n${it.draft || it.inquiryText}\n`;
+        const blob = new Blob(["\uFEFF" + txt], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `JAVS-AI_${safeProd}_${safeTs}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showStatus("이 상담 기록을 .txt 파일로 내려받았어요! 구글 드라이브 JAVS AI/txt저장 폴더에 올려 보관하세요.");
+      });
+      itemActions.appendChild(saveOneBtn);
+      body.appendChild(itemActions);
       top.addEventListener("click", () => box.classList.toggle("open"));
       box.appendChild(top);
       box.appendChild(body);
@@ -1386,66 +1411,6 @@
   $("closeResultBtn").addEventListener("click", () => {
     resultCard.style.display = "none";
     showStatus("상담 결과 창을 닫았어요.");
-  });
-
-  $("sendQaBtn").addEventListener("click", () => {
-    if (!qaTurns.length) {
-      const q = questionEl.value.trim() || "(문의 내용 미입력)";
-      qaTurns = [{ q, a: buildAnswerBody(q) }];
-    }
-    const pendingExtra = ($("extraAnswerInput").value || "").trim();
-    if (pendingExtra) {
-      const ts = new Date().toLocaleString("ko-KR", { hour12: false }).slice(0, 16);
-      const prod = getProduct();
-      const lastQ = qaTurns[qaTurns.length - 1].q;
-      const id = "javs_ai_custom_db_" + Date.now();
-      try {
-        localStorage.setItem(id, JSON.stringify({ id, product: prod, question: lastQ, answer: pendingExtra, ts }));
-      } catch (e) {}
-      qaTurns[qaTurns.length - 1].a += `\n\n[대표님 추가답변 · ${ts}]\n${pendingExtra}`;
-      $("extraAnswerInput").value = "";
-      loadCustomDb();
-    }
-    renderResult();
-    const transcript = buildFullTranscript();
-    saveHistory(buildHeaderText(), transcript);
-
-    const extraAnswers = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && k.startsWith("javs_ai_custom_db_")) {
-        try {
-          const item = JSON.parse(localStorage.getItem(k) || "{}");
-          if (item && item.answer) extraAnswers.push(item);
-        } catch (e) {}
-      }
-    }
-
-    const payload = {
-      type: "JAVS-QA",
-      createdAt: new Date().toISOString(),
-      product: getProduct(),
-      source: sourceEl.value.trim(),
-      downstream: downstreamEl.value.trim(),
-      turns: qaTurns,
-      extraAnswers,
-      ended: qaEnded,
-      asFormUrl: AS_URL,
-      phone: PHONE_NUM,
-      closingGreeting: END_GREETING,
-      transcript
-    };
-    const textContent = `[JAVS-QA]\n${transcript}\n\n[JSON]\n${JSON.stringify(payload, null, 2)}`;
-    const blob = new Blob([textContent], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `JAVS-QA_${new Date().toISOString().slice(0,19).replace(/[:T]/g,"-")}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showStatus("JAVS QA 연동 파일(.txt)을 공유 창으로 넘겼어요. JAVS QA 앱을 선택하세요!");
   });
 
   $("selectDraftBtn").addEventListener("click", () => {
