@@ -4,10 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JAVS AI</title>
-<meta name="theme-color" content="#E84A1A">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
-<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=3">
-<link rel="manifest" href="manifest.json?v=3">
 <style>
   :root {
     --ground: #F6F7F9;
@@ -384,7 +380,7 @@
     </div>
     <div class="actions">
       <button type="button" class="btn-sub" id="selectDraftBtn">전체 선택</button>
-      <a class="btn-link btn-accent" href="https://docs.google.com/forms/d/e/1FAIpQLScNaIJGiMHs0XIMNEfBcVfvDm0GmYoG9rc6vtj2-bTjXh3Zvg/viewform">AS신청하기</a>
+      <a class="btn-link btn-accent" href="prompt:JAVS AI에서 작성한 문의를 바탕으로 네이버 카페 공식 답변 초안을 더 정확하게 다듬어 줘.">콩순에게 다듬기 요청</a>
       <a class="btn-link btn-sub" href="https://cafe.naver.com/javsaudio">카페 열기</a>
     </div>
   </section>
@@ -671,9 +667,9 @@
       "- 최대 입력 샘플레이트 : USB-A·USB-B·I2S(JAVS LINK3) PCM 44.1~768kHz · DSD64~512",
       "- 동축-1 : PCM 44.1~768kHz / DSD64~DoP256 (동축-2 MQA: 192kHz/DSD64)",
       "- AES/EBU : PCM 44.1~384kHz / DSD64~DoP256, 광(OPT) : PCM 44.1~192kHz / DSD64",
-      "- 아날로그 출력(고정 레벨) : 언밸런스 RCA(J-DSC3)·밸런스 XLR(JDC4), 전면 OUTPUT 버튼으로 RCA / XLR / 동시 출력 전환",
+      "- 아날로그 출력(고정 레벨) : 언밸런스 RCA(J-DSC3, 약 2.3Vrms)·밸런스 XLR(JDC4, 약 4.6Vrms), 전면 OUTPUT 버튼으로 RCA / XLR / 동시 출력 전환 (카페 20154)",
       "- USB 단자 안내 : USB-A·USB-B는 입력 전용, USB-C는 펌웨어 업그레이드 전용 (USB 출력(OUT) 불가)",
-      "- 전원/크기/무게 : DC 12V/5A 이상 / W215×D330×H90mm / 3.85kg (매뉴얼 구표기: W213×D300×H80mm / 3kg)",
+      "- 전원/크기/무게 : DC 12V/5A 이상 (DC 10.5~15V 허용, 카페 20154) / W215×D330×H90mm / 3.85kg (매뉴얼 구표기: W213×D300×H80mm / 3kg)",
       "(참조링크: https://zionote.com/javs/javs-arete-dac/)"
     ],
     "AreTe HPA": [
@@ -877,6 +873,45 @@
         "4) 위 점검 후에도 무음이면 TamRa 어댑터를 빼고 약 5분 뒤 다시 연결해 테스트하시고, 지속되면 본사로 AS 신청을 해 주세요.",
         "(참조링크: https://cafe.naver.com/javsaudio/20246)"
       ]
+    },
+    {
+      match: ["대기모드", "대기전원", "콘센트", "멀티탭", "콘덴서", "전원 끄기", "전원을 끄"],
+      answer: [
+        "[JAVS 카페 공식 답변 누적] 오디오기기 대기모드 vs 콘센트 완전 차단 안내",
+        "- 콘센트를 뽑아 전원을 완전히 끈다고 해서 콘덴서가 바로 망가지거나 수명이 크게 나빠지는 것은 아닙니다. 오히려 계속 켜져 열이 쌓이면 전해 콘덴서 수명이 서서히 줄어들 수 있습니다.",
+        "- 평소 매일 들으실 때는 기기 대기모드/전면 전원 버튼으로 끄시고, 장기 미사용·낙뢰·정전 우려 시에는 멀티탭/콘센트를 차단하시는 것이 안전합니다.",
+        "- JAVS AreTe DAC은 전면 Power 버튼을 1초 눌러 ON/OFF하며(매뉴얼 Slide 1), 전류형 A Class AMP 특성상 전원을 켠 뒤 약 1분 정도 기다렸다가 재생하시는 것을 권장합니다(매뉴얼 Slide 3).",
+        "- 내부 OS·저장장치가 있는 스트리머(예: 오렌더 A1000)는 콘센트를 바로 뽑기보다 정상 종료 후 차단하시는 것이 안전합니다.",
+        "(참조링크: https://cafe.naver.com/javsaudio/20252)"
+      ]
+    },
+    {
+      match: ["팝 노이즈", "퍽노이즈", "타다다닥", "뮤팅", "곡 넘길때", "리클럭 노이즈"],
+      answer: [
+        "[JAVS 카페 공식 답변 누적] OreUm-U 블루투스 리클럭·DSD·PCM 전환 시 노이즈",
+        "- 매뉴얼(Page 6) Setup 메뉴의 I2S Input/Output Mode, SPDIF Output BITs(타사 24Bit / JAVS 32Bit), SPDIF DSD Output(DSD->DOP / DSD-PCM), Ground Control 설정과 연결 DAC·펌웨어 버전을 함께 확인해 주세요.",
+        "- BT 입력 시의 뮤팅(Mute) 기능 동작 여부는 본사 확인 중입니다.",
+        "(참조링크: https://cafe.naver.com/javsaudio/20251)"
+      ]
+    },
+    {
+      match: ["출력 전압", "vrms", "2.3", "4.6", "10.5", "15v"],
+      answer: [
+        "[JAVS 카페 공식 답변 누적] AreTe DAC 출력 전압·전원 허용 범위",
+        "- 아날로그 고정 출력 전압 : RCA 약 2.3Vrms / XLR 약 4.6Vrms",
+        "- 전원 입력 : DC 10.5~15V (권장 DC 12V/5A 이상)",
+        "(참조링크: https://cafe.naver.com/javsaudio/20154)"
+      ]
+    },
+    {
+      match: ["임피던스", "lz", "mz", "hz", "bass impact", "0.2", "32", "120"],
+      answer: [
+        "[JAVS 카페 공식 답변 누적] AreTe HPA GAIN · 출력 임피던스 · Bass Impact",
+        "- GAIN : 헤드폰단·프리단 공통 출력 크기 조절 (Page 4)",
+        "- IMP(출력 임피던스 3단계) : Lz 0.2Ω(0.2R) / Mz 32Ω(32R) / Hz 120Ω(120R) (대표님 확인 수치)",
+        "- Bass Impact : IMP 버튼을 길게 눌러 B1~B3 단계 전환 (Page 4)",
+        "(참조링크: https://cafe.naver.com/javsaudio/20183)"
+      ]
     }
   ];
 
@@ -992,12 +1027,12 @@
       "AreTe DAC": [
         "[공식 매뉴얼·사양 기준] AreTe DAC 출력 스펙",
         "- 아날로그 출력 (Only FIX 고정 출력, 가변 볼륨 없음)",
-        "  · 언밸런스 : RCA 출력 (J-DSC3 듀얼 A클래스 디스크리트 앰프)",
-        "  · 밸런스 : XLR 출력 (JDC4)",
+        "  · 언밸런스 : RCA 출력 (J-DSC3 듀얼 A클래스 디스크리트 앰프, 약 2.3Vrms)",
+        "  · 밸런스 : XLR 출력 (JDC4, 약 4.6Vrms)",
         "- 출력 선택 : 전면 OUTPUT 버튼으로 RCA / XLR / 동시 출력(RCA & XLR) 전환 (매뉴얼 Slide 2·4)",
         "- USB 단자 : USB-A·USB-B는 입력 전용, USB-C는 펌웨어 업그레이드 전용 → USB 출력(OUT)은 지원하지 않습니다.",
-        "- 참고 : 공식 매뉴얼·상세페이지 표기에는 별도 Vrms 수치가 기재되어 있지 않습니다.",
-        "(참조링크: https://zionote.com/javs/javs-arete-dac/)"
+        "- 참고 : 출력 전압(RCA 약 2.3Vrms / XLR 약 4.6Vrms)은 카페 공식 안내(20154) 기준이며, 매뉴얼·상세페이지에는 별도 Vrms 수치가 기재되어 있지 않습니다.",
+        "(참조링크: https://zionote.com/javs/javs-arete-dac/ , https://cafe.naver.com/javsaudio/20154)"
       ]
     };
 
