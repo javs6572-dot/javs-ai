@@ -1093,6 +1093,11 @@
       lines.push("1) PC 본체 후면 USB 포트에 직결하고(허브 제외) 케이블을 교체해 재연결해 주세요.");
       lines.push("2) 윈도우 환경은 JAVS 공식 통합 드라이버를 최신 버전으로 재설치한 뒤 재부팅해 주세요.");
       lines.push(`3) 최신 펌웨어/드라이버 확인 : ${CAFE_URL}`);
+    } else if (lower.includes("방문") || lower.includes("업무시간") || lower.includes("영업시간") || lower.includes("점심시간") || lower.includes("휴무") || lower.includes("몇시") || lower.includes("찾아오") || lower.includes("방문as")) {
+      lines.push("JAVS사의 업무시간은 평일(토.일,공휴일은 휴무)");
+      lines.push("오전 09시 00분 ~ 오후 17시 00분까지 입니다.");
+      lines.push("점심시간은 12시 30분 부터 13시 30분 입니다.");
+      lines.push("방문자 분들은 참조하시기 바랍니다");
     } else if (lower.includes("구매") || lower.includes("판매") || lower.includes("가격") || lower.includes("케이블") || lower.includes("추천")) {
       lines.push(`${prod} 구매 및 케이블 추천 안내입니다.`);
       lines.push("본사 직판 정품 케이블(AM to AM 1.5M 은도금 케이블 등) 사용을 가장 권장드립니다.");
