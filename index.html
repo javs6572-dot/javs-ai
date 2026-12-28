@@ -1968,17 +1968,75 @@
     });
   });
 
-  $("askBtn").addEventListener("click", () => {
+  const REALTIME_API_URL = "https://script.google.com/macros/s/AKfycbxlbeIQ0mThKYaM6XbDJr_WFdzUpG48Q_OiMjsDVR062l6MZb9eIeFYiOEd3aORBiJE/exec";
+  let currentSheetRowNo = null;
+
+  async function askRealtimeGemini(questionText, isFollowUp) {
+    if (!REALTIME_API_URL || typeof fetch !== "function") return null;
+    if (isPrivacyOrNonAudio(questionText)) return null;
+    const prod = getProduct();
+    const src = sourceEl.value.trim();
+    const down = downstreamEl.value.trim();
+    const history = isFollowUp
+      ? qaTurns.slice(0, -1).map((t) => ({ q: t.q, a: t.a }))
+      : [];
+    const payload = {
+      action: "ask",
+      product: prod,
+      source: src,
+      downstream: down,
+      category1: "",
+      category2: "",
+      question: questionText,
+      history,
+      row_no: isFollowUp ? currentSheetRowNo : null
+    };
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
+    try {
+      const res = await fetch(REALTIME_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data && data.row_no) currentSheetRowNo = data.row_no;
+      if (data && data.ok && data.answer) {
+        return data;
+      }
+      return null;
+    } catch (e) {
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  $("askBtn").addEventListener("click", async () => {
     const q = questionEl.value.trim() || "(문의 내용 미입력)";
-    qaTurns = [{ q, a: buildAnswerBody(q) }];
+    currentSheetRowNo = null;
     qaEnded = false;
+    qaTurns = [{ q, a: "Gemini AI가 자료를 실시간 검색해 답변을 작성 중입니다…" }];
     renderResult();
-    const transcript = buildFullTranscript();
-    saveHistory(buildHeaderText(), transcript);
-    showStatus("문의1 / 답변1 답변을 만들었어요. 추가 문의가 없으시면 '없습니다' 입력 또는 종료 버튼을 눌러 주세요.");
+    showStatus("실시간 AI 답변을 요청 중이에요 (보통 3~6초 소요)…");
+
+    const live = await askRealtimeGemini(q, false);
+    if (live && live.answer) {
+      qaTurns = [{ q, a: live.answer }];
+      renderResult();
+      saveHistory(buildHeaderText(), buildFullTranscript());
+      showStatus(`실시간 AI 답변 완료 (${live.matched_count || 0}건 참고 · 시트 자동 저장됨). 추가 문의가 없으시면 '없습니다' 또는 종료 버튼을 눌러 주세요.`);
+    } else {
+      qaTurns = [{ q, a: buildAnswerBody(q) }];
+      renderResult();
+      saveHistory(buildHeaderText(), buildFullTranscript());
+      showStatus("내장 DB 기준으로 문의1 / 답변1 답변을 만들었어요. 추가 문의가 없으시면 '없습니다' 입력 또는 종료 버튼을 눌러 주세요.");
+    }
   });
 
-  $("followUpBtn").addEventListener("click", () => {
+  $("followUpBtn").addEventListener("click", async () => {
     const q = followUpQEl.value.trim();
     if (!q) {
       showStatus("추가 문의 내용을 적어 주세요.");
@@ -1994,11 +2052,24 @@
       return;
     }
     qaEnded = false;
-    qaTurns.push({ q, a: buildAnswerBody(q) });
+    const turnIdx = qaTurns.length;
+    qaTurns.push({ q, a: "Gemini AI가 추가 문의에 대해 답변을 작성 중입니다…" });
     followUpQEl.value = "";
     renderResult();
-    saveHistory(buildHeaderText(), buildFullTranscript());
-    showStatus(`문의${qaTurns.length} / 답변${qaTurns.length} 답변을 이어서 작성했어요.`);
+    showStatus("실시간 AI 추가 답변을 요청 중이에요…");
+
+    const live = await askRealtimeGemini(q, true);
+    if (live && live.answer) {
+      qaTurns[turnIdx] = { q, a: live.answer };
+      renderResult();
+      saveHistory(buildHeaderText(), buildFullTranscript());
+      showStatus(`문의${qaTurns.length} / 답변${qaTurns.length} 실시간 AI 답변을 이어서 작성했어요 (시트 반영됨).`);
+    } else {
+      qaTurns[turnIdx] = { q, a: buildAnswerBody(q) };
+      renderResult();
+      saveHistory(buildHeaderText(), buildFullTranscript());
+      showStatus(`문의${qaTurns.length} / 답변${qaTurns.length} 답변을 내장 DB 기준으로 이어서 작성했어요.`);
+    }
   });
 
   $("noMoreBtn").addEventListener("click", () => {
