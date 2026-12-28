@@ -425,6 +425,9 @@
   let qaTurns = [];
   let qaEnded = false;
   let showAllHistory = false;
+  let selectedCategory1 = "";
+  let selectedCategory2 = "";
+  let isAsking = false;
 
   function showStatus(msg) {
     statusBar.textContent = msg;
@@ -557,6 +560,7 @@
     if (!wrap || !row || !title) return;
     const subList = (SUB_CATEGORIES[productKey] && SUB_CATEGORIES[productKey][catLabel]) || null;
     if (!subList || !subList.length) {
+      selectedCategory2 = "";
       wrap.style.display = "none";
       row.innerHTML = "";
       return;
@@ -578,6 +582,8 @@
         sbtn.classList.add("active");
         sbtn.style.background = "var(--key)";
         sbtn.style.color = "var(--on-key)";
+        selectedCategory1 = catLabel;
+        selectedCategory2 = sub;
         questionEl.value = `${catLabel} (${sub})`;
       });
       row.appendChild(sbtn);
@@ -590,6 +596,8 @@
     if (!row) return;
     const key = productEl.value && PRODUCT_CATEGORIES[productEl.value] ? productEl.value : "default";
     const list = PRODUCT_CATEGORIES[key];
+    selectedCategory1 = "";
+    selectedCategory2 = "";
     row.innerHTML = "";
     renderSubCategoryChips(key, "");
     list.forEach((label) => {
@@ -601,10 +609,14 @@
         row.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
         btn.classList.add("active");
         if (label === "직접쓰기") {
+          selectedCategory1 = "";
+          selectedCategory2 = "";
           renderSubCategoryChips(key, "");
           questionEl.value = "";
           questionEl.focus();
         } else {
+          selectedCategory1 = label;
+          selectedCategory2 = "";
           questionEl.value = `${label}`;
           renderSubCategoryChips(key, label);
         }
@@ -1985,14 +1997,14 @@
       product: prod,
       source: src,
       downstream: down,
-      category1: "",
-      category2: "",
+      category1: selectedCategory1,
+      category2: selectedCategory2,
       question: questionText,
       history,
       row_no: isFollowUp ? currentSheetRowNo : null
     };
     const ctrl = typeof AbortController === "function" ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 40000) : null;
     try {
       const res = await fetch(REALTIME_API_URL, {
         method: "POST",
@@ -2014,29 +2026,55 @@
     }
   }
 
+  function setAskingState(busy) {
+    isAsking = busy;
+    const askBtn = $("askBtn");
+    const followBtn = $("followUpBtn");
+    if (askBtn) {
+      askBtn.disabled = busy;
+      askBtn.style.opacity = busy ? "0.6" : "1";
+    }
+    if (followBtn) {
+      followBtn.disabled = busy;
+      followBtn.style.opacity = busy ? "0.6" : "1";
+    }
+  }
+
   $("askBtn").addEventListener("click", async () => {
+    if (isAsking) {
+      showStatus("이전 답변을 생성 중입니다. 잠시만 기다려 주세요.");
+      return;
+    }
     const q = questionEl.value.trim() || "(문의 내용 미입력)";
     currentSheetRowNo = null;
     qaEnded = false;
     qaTurns = [{ q, a: "Gemini AI가 자료를 실시간 검색해 답변을 작성 중입니다…" }];
     renderResult();
-    showStatus("실시간 AI 답변을 요청 중이에요 (보통 3~6초 소요)…");
-
-    const live = await askRealtimeGemini(q, false);
-    if (live && live.answer) {
-      qaTurns = [{ q, a: live.answer }];
-      renderResult();
-      saveHistory(buildHeaderText(), buildFullTranscript());
-      showStatus(`실시간 AI 답변 완료 (${live.matched_count || 0}건 참고 · 시트 자동 저장됨). 추가 문의가 없으시면 '없습니다' 또는 종료 버튼을 눌러 주세요.`);
-    } else {
-      qaTurns = [{ q, a: buildAnswerBody(q) }];
-      renderResult();
-      saveHistory(buildHeaderText(), buildFullTranscript());
-      showStatus("내장 DB 기준으로 문의1 / 답변1 답변을 만들었어요. 추가 문의가 없으시면 '없습니다' 입력 또는 종료 버튼을 눌러 주세요.");
+    showStatus("실시간 AI 답변을 요청 중이에요 (최대 40초 대기)…");
+    setAskingState(true);
+    try {
+      const live = await askRealtimeGemini(q, false);
+      if (live && live.answer) {
+        qaTurns = [{ q, a: live.answer }];
+        renderResult();
+        saveHistory(buildHeaderText(), buildFullTranscript());
+        showStatus(`실시간 AI 답변 완료 (${live.matched_count || 0}건 참고 · 시트 자동 저장됨). 추가 문의가 없으시면 '없습니다' 또는 종료 버튼을 눌러 주세요.`);
+      } else {
+        qaTurns = [{ q, a: buildAnswerBody(q) }];
+        renderResult();
+        saveHistory(buildHeaderText(), buildFullTranscript());
+        showStatus("내장 DB 기준으로 문의1 / 답변1 답변을 만들었어요. 추가 문의가 없으시면 '없습니다' 입력 또는 종료 버튼을 눌러 주세요.");
+      }
+    } finally {
+      setAskingState(false);
     }
   });
 
   $("followUpBtn").addEventListener("click", async () => {
+    if (isAsking) {
+      showStatus("이전 답변을 생성 중입니다. 잠시만 기다려 주세요.");
+      return;
+    }
     const q = followUpQEl.value.trim();
     if (!q) {
       showStatus("추가 문의 내용을 적어 주세요.");
@@ -2057,18 +2095,22 @@
     followUpQEl.value = "";
     renderResult();
     showStatus("실시간 AI 추가 답변을 요청 중이에요…");
-
-    const live = await askRealtimeGemini(q, true);
-    if (live && live.answer) {
-      qaTurns[turnIdx] = { q, a: live.answer };
-      renderResult();
-      saveHistory(buildHeaderText(), buildFullTranscript());
-      showStatus(`문의${qaTurns.length} / 답변${qaTurns.length} 실시간 AI 답변을 이어서 작성했어요 (시트 반영됨).`);
-    } else {
-      qaTurns[turnIdx] = { q, a: buildAnswerBody(q) };
-      renderResult();
-      saveHistory(buildHeaderText(), buildFullTranscript());
-      showStatus(`문의${qaTurns.length} / 답변${qaTurns.length} 답변을 내장 DB 기준으로 이어서 작성했어요.`);
+    setAskingState(true);
+    try {
+      const live = await askRealtimeGemini(q, true);
+      if (live && live.answer) {
+        qaTurns[turnIdx] = { q, a: live.answer };
+        renderResult();
+        saveHistory(buildHeaderText(), buildFullTranscript());
+        showStatus(`문의${qaTurns.length} / 답변${qaTurns.length} 실시간 AI 답변을 이어서 작성했어요 (시트 반영됨).`);
+      } else {
+        qaTurns[turnIdx] = { q, a: buildAnswerBody(q) };
+        renderResult();
+        saveHistory(buildHeaderText(), buildFullTranscript());
+        showStatus(`문의${qaTurns.length} / 답변${qaTurns.length} 답변을 내장 DB 기준으로 이어서 작성했어요.`);
+      }
+    } finally {
+      setAskingState(false);
     }
   });
 
