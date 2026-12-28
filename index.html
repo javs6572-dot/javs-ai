@@ -1582,22 +1582,22 @@
     }
 
     const lines = [];
-    // Always ground the answer in the user's exact 1/2/3/4 premises first
+    const isGeneralInquiry = prod === "Audio 일반문의" || /일반문의/.test(prod);
+    const hasProduct = Boolean(productEl.value && (productEl.value !== "직접입력" || productCustomEl.value.trim()));
+    const hasSource = Boolean(src);
+    const hasDownstream = Boolean(down);
+
+    // 자료검색 조건 순서 1→2→3→4 명시 (없으면 PASS)
     const envSummary = [
-      `1) 사용 제품: ${prod}`,
-      `2) 소스기기: ${src || "(미입력)"}`,
-      `3) 후단 연결기기: ${down || "(미입력)"}`
+      `1) 사용 제품: ${hasProduct ? prod : "PASS(미입력)"}`,
+      `2) 소스기기: ${hasSource ? src : "PASS(미입력)"}`,
+      `3) 후단 연결기기: ${hasDownstream ? down : "PASS(미입력)"}`
     ].join(" / ");
     lines.push(`[환경 기준] ${envSummary}`, "");
 
-    const customHit = findCustomDbMatch(prod, questionText);
-    if (customHit) {
-      lines.push(`[대표님 추가답변 · ${customHit.ts}]`, customHit.answer, "");
-    }
+    // 검색자료 순서: ① 매뉴얼 → ② 상세페이지(DB) → ③ 카페의 글 → ④ 구글드라이브 JAVS AI QA 자료(추가답변 포함) → ⑤ 인터넷 검색
     const cafeHit = findBestCafeFaq(prod, src, down, questionText);
-    if (cafeHit) {
-      lines.push(...cafeHit.answer, "");
-    }
+    const customHit = findCustomDbMatch(prod, questionText);
     const manualLines = PRODUCT_MANUAL_DB[prod] || null;
     const isOutputSpecQuery =
       /(출력|output|\bout\b)/i.test(questionText) &&
@@ -1760,31 +1760,31 @@
       }
       lines.push("위 점검으로 해결되지 않으시면 증상 사진·연결 기기명과 함께 아래 AS 신청 또는 유선 문의를 이용해 주세요.");
     }
-    const hasProduct = Boolean(productEl.value && (productEl.value !== "직접입력" || productCustomEl.value.trim()));
+    // ③ 카페 공식 답변 (매니저·부매니저·강연식·단디)
+    if (cafeHit) {
+      lines.push("", ...cafeHit.answer);
+    }
+    // ④ 구글드라이브 JAVS AI QA 자료 (추가답변 포함)
+    if (customHit) {
+      lines.push("", `[JAVS AI QA 추가답변 · ${customHit.ts}]`, customHit.answer);
+    }
+
     const isEmptyQ = !questionText || questionText === "(문의 내용 미입력)";
     const missingNums = [];
 
+    // 규칙 5 & 6: 1·2·3번 중 작성글이 없다면 작성 권유 (단, 1번이 'Audio 일반문의'라면 5번 작성 권유하지 않음)
     if (isEmptyQ) {
       missingNums.push("4번");
-    } else {
-      const needsProd = isFuncQuery || lower.includes("고장") || lower.includes("불량") || lower.includes("수리") || lower.includes("무음") || lower.includes("안나") || lower.includes("안 나") || lower.includes("충전") || lower.includes("배터리") || lower.includes("클럭") || lower.includes("볼륨") || lower.includes("모듈") || lower.includes("op amp") || lower.includes("opamp") || lower.includes("인식");
-      const needsSrc = lower.includes("호환") || lower.includes("드라이버") || lower.includes("인식") || lower.includes("맥") || lower.includes("mac") || lower.includes("윈도우") || lower.includes("안드로이드") || lower.includes("아이폰") || lower.includes("스마트폰");
-      const needsDown = lower.includes("매칭") || lower.includes("임피던스") || lower.includes("게인") || lower.includes("뒷단") || (lower.includes("호환") && (lower.includes("헤드폰") || lower.includes("이어폰") || lower.includes("앰프") || lower.includes("스피커")));
-
-      if (!hasProduct && needsProd && !lower.includes("추천") && !lower.includes("구매") && !lower.includes("가격")) {
-        missingNums.push("1번");
-      }
-      if (!src && needsSrc && !lower.includes("추천") && !lower.includes("구매") && !lower.includes("가격")) {
-        missingNums.push("2번");
-      }
-      if (!down && needsDown && !lower.includes("기능문의")) {
-        missingNums.push("3번");
-      }
+    }
+    if (!isGeneralInquiry) {
+      if (!hasProduct) missingNums.push("1번(사용 JAVS 제품명)");
+      if (!hasSource) missingNums.push("2번(소스기기 제품명)");
+      if (!hasDownstream) missingNums.push("3번(뒷단 연결 제품명)");
     }
 
     if (missingNums.length > 0) {
       lines.push("");
-      lines.push(`${missingNums.join(", ")} 조건을 써주셔야 답변이 가능합니다.`);
+      lines.push(`보다 정확한 답변을 위해 ${missingNums.join(", ")}도 함께 적어 주시면 도움이 됩니다.`);
     }
 
     lines.push("");
