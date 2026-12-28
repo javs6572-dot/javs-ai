@@ -824,7 +824,7 @@
       ]
     },
     {
-      match: ["javs link", "link3", "i2s"],
+      match: ["oreum javs link", "tamra javs link", "오름 i2s", "탐라 i2s", "oreum i2s", "tamra i2s", "오름 link3", "탐라 link3", "javs link", "link3", "i2s"],
       answer: [
         "[대표님 공식 답변 누적] OreUm-U · TamRa I2S(JAVS LINK) 연결 확인",
         "- OreUm과 TamRa의 I2S 설정이 모두 JAVS LINK로 설정되어 있는지 각 기기 액정에서 확인해 보십시요.",
@@ -1274,7 +1274,7 @@
       ]
     },
     {
-      match: ["i2s hdmi 케이블", "ps audio 핀배열", "i2s 케이블 종류", "hdmi 케이블 i2s", "j-ddc arete i2s"],
+      match: ["i2s hdmi 케이블", "ps audio 핀배열", "i2s 케이블 종류", "hdmi 케이블 i2s", "j-ddc arete i2s", "j-ddc arete", "jddc arete", "j-ddc javs link", "arete i2s", "아레떼 i2s", "아르떼 i2s", "javs link", "link3", "i2s"],
       answer: [
         "[JAVS 카페 공식 답변 누적] J-DDC ↔ AreTe I2S(PS Audio) 연결",
         "- I2S용 HDMI 케이블이 따로 있는 것이 아니며 모든 HDMI 케이블로 I2S 연결이 가능합니다.",
@@ -1422,7 +1422,9 @@
     const qTokens = Array.from(new Set(qNorm.split(" ").filter((t) => t.length >= 2)));
     const list = loadCustomDb();
     return list.find((item) => {
-      const sameProd = !item.product || item.product === prod || item.product === "Audio 일반문의";
+      const itemProdNorm = String(item.product || "").toLowerCase();
+      const prodNorm = String(prod || "").toLowerCase();
+      const sameProd = !item.product || itemProdNorm === prodNorm || item.product === "Audio 일반문의";
       const iqNorm = normMatchText(item.question);
       if (!sameProd || !iqNorm) return false;
       if (iqNorm.includes(qNorm) || qNorm.includes(iqNorm)) return true;
@@ -1455,22 +1457,144 @@
     }
   }
 
+  const JAVS_PRODUCT_FAMILIES = [
+    { key: "oreum", aliases: ["oreum", "오름"] },
+    { key: "tamra", aliases: ["tamra", "탐라"] },
+    { key: "arete_dac", aliases: ["arete dac", "아레떼 dac", "아르떼 dac", "arete", "아레떼", "아르떼"] },
+    { key: "arete_hpa", aliases: ["arete hpa", "아레떼 hpa", "아르떼 hpa"] },
+    { key: "j_ddc", aliases: ["j-ddc", "jddc", "j ddc"] },
+    { key: "x5_ddc", aliases: ["x5-ddc", "x5 ddc", "x5ddc"] },
+    { key: "x5_hpa", aliases: ["x5-hpa", "x5 hpa", "x5hpa"] },
+    { key: "x5_dac", aliases: ["x5-dac", "x5 dac", "x5dac"] },
+    { key: "x70_dac", aliases: ["x70", "x70-dac", "x70 dac"] },
+    { key: "x6_dac", aliases: ["x6-dac", "x6 dac", "x6"] },
+    { key: "x7_dac", aliases: ["x7-dac", "x7 dac"] },
+    { key: "x3_dac", aliases: ["x3 hdsd", "x3 dac", "x3"] },
+    { key: "cleanpower_lt", aliases: ["cleanpower lt", "클린파워 lt", "클린파워lt", "클파 lt", "클파lt"] },
+    { key: "cleanpower_2", aliases: ["cleanpower 2", "클린파워2", "클린파워 2", "클파2", "클파 2"] },
+    { key: "cleanpower_1", aliases: ["cleanpower 1", "클린파워1", "클린파워 1", "클파1", "클파 1"] },
+    { key: "u_clean_pro", aliases: ["u-clean pro", "유클린 프로", "유클린프로"] },
+    { key: "u_clean", aliases: ["u-clean", "유클린"] },
+    { key: "d_clean", aliases: ["d-clean", "디클린"] }
+  ];
+
+  function detectFamilies(text) {
+    const t = String(text || "").toLowerCase();
+    const found = new Set();
+    if (/arete\s*hpa|아레떼\s*hpa|아르떼\s*hpa/.test(t)) found.add("arete_hpa");
+    if (/arete\s*dac|아레떼\s*dac|아르떼\s*dac/.test(t)) found.add("arete_dac");
+    for (const fam of JAVS_PRODUCT_FAMILIES) {
+      if (fam.key === "arete_dac" || fam.key === "arete_hpa") {
+        if (fam.key === "arete_dac" && !found.has("arete_hpa") && /(arete|아레떼|아르떼)/.test(t)) found.add("arete_dac");
+        continue;
+      }
+      if (fam.aliases.some((a) => t.includes(a))) found.add(fam.key);
+    }
+    // Refine parent/child collisions
+    if (found.has("u_clean_pro")) found.delete("u_clean");
+    if (found.has("x70_dac")) found.delete("x7_dac");
+    if (found.has("cleanpower_lt")) found.delete("cleanpower_1");
+    return found;
+  }
+
+  function findBestCafeFaq(prod, src, down, questionText) {
+    const qLower = String(questionText || "").toLowerCase();
+    const prodLower = String(prod || "").toLowerCase();
+    const srcLower = String(src || "").toLowerCase();
+    const downLower = String(down || "").toLowerCase();
+    const fullLower = `${prodLower} ${srcLower} ${downLower} ${qLower}`;
+
+    const userProdFams = detectFamilies(prodLower);
+    const userEnvFams = detectFamilies(`${prodLower} ${srcLower} ${downLower} ${qLower}`);
+    const hasSpecificUserProd = userProdFams.size > 0;
+
+    let bestItem = null;
+    let bestScore = 0;
+
+    for (const item of CAFE_FAQ_DB) {
+      const titleText = String((item.answer && item.answer[0]) || "");
+      const itemFams = detectFamilies(titleText);
+
+      // Rule A: Never return an FAQ written specifically for a DIFFERENT JAVS product family
+      if (hasSpecificUserProd && itemFams.size > 0) {
+        const matchesUserEnv = Array.from(itemFams).some((f) => userEnvFams.has(f));
+        const hasForeignProd = Array.from(itemFams).some((f) => !userEnvFams.has(f));
+        if (!matchesUserEnv || (hasForeignProd && itemFams.size >= 2)) {
+          continue;
+        }
+      }
+
+      let score = 0;
+      let matchedKeyword = false;
+
+      // Score keyword matches — prioritize questionText (item 4) heavily!
+      for (const kw of item.match) {
+        const k = kw.toLowerCase();
+        if (qLower.includes(k)) {
+          score += 20 + Math.min(k.length, 20);
+          matchedKeyword = true;
+        } else if (fullLower.includes(k)) {
+          score += 5;
+          matchedKeyword = true;
+        }
+      }
+
+      if (!matchedKeyword) continue;
+
+      // Bonus for exact product alignment (items 1, 2, 3)
+      if (itemFams.size > 0) {
+        const prodMatch = Array.from(itemFams).some((f) => userProdFams.has(f));
+        const downMatch = Array.from(itemFams).some((f) => detectFamilies(downLower).has(f));
+        const srcMatch = Array.from(itemFams).some((f) => detectFamilies(srcLower).has(f));
+        if (prodMatch) score += 100;
+        if (downMatch) score += 60;
+        if (srcMatch) score += 40;
+        // Exact pair match (e.g., J-DDC + AreTe)
+        if (itemFams.size >= 2 && Array.from(itemFams).every((f) => userEnvFams.has(f))) {
+          score += 120;
+        }
+      }
+
+      // Specific query bonus: I2S / JAVS LINK / Windows PC
+      if (/i2s|javs\s*link|link3/.test(qLower) && /i2s|javs\s*link|ps audio/.test(titleText.toLowerCase())) {
+        score += 40;
+      }
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestItem = item;
+      }
+    }
+
+    return bestScore >= 20 ? bestItem : null;
+  }
+
   function buildAnswerBody(questionText) {
     const prod = getProduct();
     const src = sourceEl.value.trim();
     const down = downstreamEl.value.trim();
     const lower = (prod + " " + src + " " + down + " " + questionText).toLowerCase();
+    const qLower = String(questionText || "").toLowerCase();
+    const userEnvFams = detectFamilies(`${prod} ${src} ${down}`);
 
     if (isPrivacyOrNonAudio(questionText)) {
       return `${PRIVACY_REFUSAL}\n\n${AI_DISCLAIMER}`;
     }
 
     const lines = [];
+    // Always ground the answer in the user's exact 1/2/3/4 premises first
+    const envSummary = [
+      `1) 사용 제품: ${prod}`,
+      `2) 소스기기: ${src || "(미입력)"}`,
+      `3) 후단 연결기기: ${down || "(미입력)"}`
+    ].join(" / ");
+    lines.push(`[환경 기준] ${envSummary}`, "");
+
     const customHit = findCustomDbMatch(prod, questionText);
     if (customHit) {
       lines.push(`[대표님 추가답변 · ${customHit.ts}]`, customHit.answer, "");
     }
-    const cafeHit = CAFE_FAQ_DB.find((item) => item.match.some((k) => lower.includes(k)));
+    const cafeHit = findBestCafeFaq(prod, src, down, questionText);
     if (cafeHit) {
       lines.push(...cafeHit.answer, "");
     }
@@ -1541,11 +1665,22 @@
       lines.push("1) 전면 레버·스위치 설정 상태와 외부/내부 클럭 모드를 확인해 주세요.");
       lines.push("2) 전원 어댑터 재결합 후 전면 LED 표시등 변화를 확인해 주세요.");
       lines.push("3) 증상이 지속되면 전면 사진과 함께 AS 신청 또는 유선 문의를 이용해 주세요.");
-    } else if (lower.includes("i2s") || lower.includes("핀배열")) {
-      lines.push(`${prod} I2S(HDMI) 출력·호환 점검 안내입니다.`);
-      lines.push("1) I2S는 표준 핀 배열이 없어 타사 기기 연결 시 JAVS LINK 핀 배열 일치 여부를 꼭 확인해야 합니다.");
-      lines.push("2) HDMI 케이블을 짧고 품질 좋은 케이블로 교체해 재결합해 보세요.");
-      lines.push("3) PCM/DSD 샘플레이트 및 출력 모드 설정을 확인해 주세요.");
+    } else if (qLower.includes("i2s") || qLower.includes("javs link") || qLower.includes("핀배열")) {
+      const targetPair = down ? `${prod} → ${down}` : prod;
+      lines.push(`${targetPair} I2S(HDMI / JAVS LINK) 출력·연결 점검 안내입니다.`);
+      if (userEnvFams.has("j_ddc") && userEnvFams.has("arete_dac")) {
+        lines.push("1) J-DDC ↔ AreTe DAC은 I2S(LVDS) 방식 HDMI 연결로, 일반 HDMI 케이블을 모두 사용할 수 있습니다. (단, 4~5선 'I2S 전용' 케이블은 LVDS 방식과 호환되지 않습니다.)");
+        lines.push("2) HDMI 케이블을 짧고 정상 작동하는 케이블로 교체해 J-DDC의 I2S 출력 단자와 AreTe DAC의 I2S 입력 단자를 끝까지 결합해 보세요.");
+        lines.push("3) AreTe DAC 전면 입력 선택을 I2S로 맞추고, RCA/XLR 출력 선택 버튼(OUTPUT)이 실제 연결된 후단 단자와 맞는지 확인하세요.");
+      } else {
+        lines.push(`1) ${targetPair} 연결 시 I2S 핀 배열(JAVS LINK / PS Audio 등) 일치 여부를 먼저 확인해 주세요.`);
+        lines.push("2) HDMI 케이블을 짧고 정상 작동하는 케이블로 교체해 재결합해 보세요.");
+        lines.push("3) 뒷단 기기의 입력 선택이 I2S로 되어 있는지와 PCM/DSD 샘플레이트 지원 범위를 확인해 주세요.");
+      }
+      if (/윈도우|windows|원도우|pc/.test(src.toLowerCase())) {
+        lines.push("4) Windows PC 소스 점검: 장치 관리자에서 JAVS USB 오디오 드라이버가 느낌표 없이 정상 인식되는지 확인하고, Windows 소리 출력 장치와 재생 프로그램(Foobar2000·Roon 등)의 출력 장치를 해당 제품으로 지정해 주세요.");
+      }
+      lines.push("5) 광(OPT) 또는 동축(COAX)으로 교차 테스트해 동일한지 확인하시면 케이블·I2S 설정 문제 여부를 바로 구분할 수 있습니다.");
     } else if (lower.includes("opt") || lower.includes("광") || lower.includes("digital") || lower.includes("디지털")) {
       lines.push(`${prod} 광(OPT)·디지털 입출력 점검 안내입니다.`);
       lines.push("1) 광 케이블 단자 끝의 보호캡 제거 여부와 커넥터가 딸깍 소리가 나게 결합됐는지 확인해 주세요.");
