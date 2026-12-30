@@ -296,6 +296,28 @@ button{ cursor:pointer; }
 .send-btn:active{ transform:scale(.94); }
 .send-btn:disabled{ opacity:.55; }
 
+/* 입력창 음성 인식 마이크 버튼: 전송 버튼(↑) 바로 왼쪽, 40px 원형 선 아이콘 */
+.mic-btn{
+  width:40px; height:40px; flex:0 0 40px; border-radius:50%;
+  border:1px solid var(--line); background:var(--surface); color:var(--ink);
+  display:grid; place-items:center; padding:0; position:relative;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .08s, background .15s, color .15s, border-color .15s;
+}
+.mic-btn:active{ transform:scale(.94); }
+.mic-btn svg{ width:21px; height:21px; display:block; }
+/* 듣는 중: 선명한 오렌지 배경 + 흰색 아이콘 + 부드러운 펄스 */
+.mic-btn.is-listening{
+  background:#EF4444; border-color:#EF4444; color:#fff;
+  animation:micPulse 1.3s ease-in-out infinite;
+}
+@keyframes micPulse{
+  0%{ box-shadow:0 0 0 0 rgba(239,68,68,.55); }
+  70%{ box-shadow:0 0 0 8px rgba(239,68,68,0); }
+  100%{ box-shadow:0 0 0 0 rgba(239,68,68,0); }
+}
+@media (prefers-reduced-motion: reduce){ .mic-btn.is-listening{ animation:none; } }
+
 /* bottom tab bar */
 .tabbar{
   flex-shrink:0; display:flex; align-items:stretch; background:var(--top); border-top:1px solid var(--line);
@@ -614,6 +636,9 @@ button, a.btn, a.qb-btn, .qb-btn, .admin-qb-btn, .btn-save, .btn-reset, .top-btn
       <div class="input-wrap">
         <textarea id="msgInput" rows="1" placeholder="JAVS제품 종류를 선택하시거나 궁금한 점을 적어 주세요" enterkeyhint="send" autocomplete="off"></textarea>
       </div>
+      <button type="button" class="mic-btn" id="btnMic" aria-label="음성 입력" aria-pressed="false" title="음성 입력">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/></svg>
+      </button>
       <button type="button" class="send-btn" id="btnSend" aria-label="전송" disabled>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
       </button>
@@ -689,7 +714,7 @@ button, a.btn, a.qb-btn, .qb-btn, .admin-qb-btn, .btn-save, .btn-reset, .top-btn
     <div class="admin-banner"><b>관리자 모드</b> · 수정 내용은 입력 즉시 저장되며, 새 대화부터 대화창에 반영됩니다. 비밀번호는 SHA-256 해시로만 검증합니다.</div>
     <div class="admin-quickbar" role="group" aria-label="빠른 작업">
       <button type="button" class="qb-btn" id="btnCopyJbotUrl" aria-label="J봇 주소 링크 복사">🔗 링크 복사</button>
-      <a class="qb-btn" id="linkOpenChrome" href="https://javs6572-dot.github.io/javs-ai/?v=20261231-tap1&open=admin" target="_blank" rel="noopener">🌐 크롬으로 열기</a>
+      <a class="qb-btn" id="linkOpenChrome" href="https://javs6572-dot.github.io/javs-ai/?v=20261231-mic1&open=admin" target="_blank" rel="noopener">🌐 크롬으로 열기</a>
     </div>
     <nav class="admin-tabs" role="tablist" aria-label="관리자 탭">
       <button type="button" class="atab active" data-tab="tabFlow" role="tab" aria-selected="true">인사말 · 흐름</button>
@@ -993,7 +1018,7 @@ const PREFIX = 'javsaiChat.v1.';
    관리자 상단 '🔗 링크 복사'·'🌐 크롬으로 열기' 주소가 최신 버전으로 자동 동기화됩니다(크롬 캐시 우회).
    · PUBLIC_JBOT_URL       : 방문자용 주소('🔗 링크 복사') — open=admin 없음
    · PUBLIC_JBOT_ADMIN_URL : '🌐 크롬으로 열기' 전용 — 크롬 간이창에서 바로 관리자 페이지(로그인 유지 시)로 열림 */
-const APP_BUILD_VERSION = '20261231-tap1';
+const APP_BUILD_VERSION = '20261231-mic1';
 const PUBLIC_JBOT_BASE = 'https://javs6572-dot.github.io/javs-ai/';
 const PUBLIC_JBOT_URL = PUBLIC_JBOT_BASE + '?v=' + encodeURIComponent(APP_BUILD_VERSION);
 const PUBLIC_JBOT_ADMIN_URL = PUBLIC_JBOT_URL + '&open=admin';
@@ -1793,6 +1818,7 @@ function showView(name, opts){
   /* 관리자 화면·채팅 화면은 문서(html/body) 네이티브 스크롤 모드, 잠금 화면만 기존 고정 레이아웃 유지 */
   document.documentElement.classList.toggle('is-admin', name === 'admin');
   document.documentElement.classList.toggle('is-chat', name === 'chat');
+  if(name !== 'chat') cancelVoiceInput();
   if(name !== 'admin'){ setAdminScroll(0); }
   chatScreen.hidden = name !== 'chat';
   lockScreen.hidden = name !== 'lock';
@@ -2299,6 +2325,7 @@ function clearPendingAnswer(){
 
 function newChat(opts){
   opts = opts || {};
+  cancelVoiceInput();
   clearPendingAnswer();
   stopOwnerPoll();
   session = blankSession();
@@ -2880,6 +2907,7 @@ function sendFromInput(){
   const t = msgInput.value.trim();
   const atts = pendingAttachments.slice();
   if(!t && !atts.length) return;
+  cancelVoiceInput();
   msgInput.value = ''; autoGrow();
   pendingAttachments = [];
   renderAttachPreviews();
@@ -3965,6 +3993,104 @@ $('jsonInput').addEventListener('change', e=>{
 })();
 
 /* ============================================================
+ * 12-3. 입력창 음성 인식 마이크 버튼 (SpeechRecognition / webkitSpeechRecognition)
+ *  - 버튼 탭: 듣기 시작 · 듣는 중 다시 탭: 즉시 중지(stop)
+ *  - 인식 결과는 입력창에만 반영하고 자동 전송하지 않습니다.
+ *    (방문자가 확인·수정한 뒤 ↑ 전송 버튼으로 보냄)
+ * ============================================================ */
+const btnMic = $('btnMic');
+const VoiceSR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let voiceRec = null;
+let voiceListening = false;
+let voiceBaseText = '';
+let voiceLastSpoken = '';
+const VOICE_HINT_UNSUPPORTED = '이 환경에서는 음성 인식을 지원하지 않아 키보드 마이크를 이용해 주세요.';
+
+function setVoiceListening(on){
+  voiceListening = !!on;
+  if(!btnMic) return;
+  btnMic.classList.toggle('is-listening', voiceListening);
+  btnMic.setAttribute('aria-pressed', voiceListening ? 'true' : 'false');
+  btnMic.setAttribute('aria-label', voiceListening ? '음성 입력 중지' : '음성 입력');
+  btnMic.setAttribute('title', voiceListening ? '음성 입력 중지' : '음성 입력');
+}
+/* 입력창 앞 기존 텍스트(baseText)는 그대로 두고, 최종+중간 인식 텍스트를 이어 붙입니다 */
+function applyVoiceText(interim, finalText){
+  const spoken = String(finalText || '') + String(interim || '');
+  voiceLastSpoken = spoken;
+  const base = voiceBaseText;
+  const sep = (base && spoken && !/\s$/.test(base)) ? ' ' : '';
+  msgInput.value = base + sep + spoken;
+  autoGrow(); updateComposer();
+}
+function startVoiceInput(){
+  if(voiceListening) return;
+  if(!VoiceSR){ toast(VOICE_HINT_UNSUPPORTED); return; }
+  let r;
+  try{ r = new VoiceSR(); }
+  catch(e){ toast(VOICE_HINT_UNSUPPORTED); return; }
+  voiceRec = r;
+  voiceBaseText = msgInput.value; /* 입력창에 이미 있던 앞 텍스트 보존 */
+  voiceLastSpoken = '';
+  r.lang = 'ko-KR';
+  r.interimResults = true;
+  r.continuous = false;
+  try{ r.maxAlternatives = 1; }catch(e){}
+  r.onresult = (ev)=>{
+    if(voiceRec !== r) return;
+    let interim = '', finalText = '';
+    const res = (ev && ev.results) || [];
+    for(let i = 0; i < res.length; i++){
+      const item = res[i];
+      const txt = (item && item[0] && item[0].transcript) ? String(item[0].transcript) : '';
+      if(item && item.isFinal) finalText += txt; else interim += txt;
+    }
+    applyVoiceText(interim, finalText);
+  };
+  r.onerror = (ev)=>{
+    if(voiceRec !== r) return;
+    const code = String((ev && ev.error) || '');
+    if(code === 'not-allowed' || code === 'service-not-allowed'){ toast('마이크 권한을 허용해 주세요.'); }
+    else if(code === 'no-speech'){ toast('음성이 들리지 않았어요. 다시 말씀해 주세요.'); }
+    else if(code === 'aborted'){ /* 사용자가 중지 — 별도 안내 없음 */ }
+    else { toast('음성을 인식하지 못했어요. 다시 시도해 주세요.'); }
+  };
+  r.onend = ()=>{
+    if(voiceRec !== r) return;
+    voiceRec = null;
+    setVoiceListening(false);
+  };
+  try{ r.start(); }
+  catch(e){
+    voiceRec = null;
+    setVoiceListening(false);
+    toast('음성 인식을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.');
+    return;
+  }
+  setVoiceListening(true);
+}
+/* 즉시 중지: 결과를 더 받지 않고 끊습니다(전송·화면 이탈·새 대화·앱 백그라운드). */
+function cancelVoiceInput(){
+  const r = voiceRec;
+  voiceRec = null;
+  setVoiceListening(false);
+  if(!r) return;
+  try{ if(typeof r.abort === 'function') r.abort(); else r.stop(); }catch(e){}
+}
+if(btnMic){
+  btnMic.addEventListener('click', ()=>{
+    if(voiceListening){
+      /* 듣는 중 재탭: 즉시 중지. onend에서 깔끔히 해제하고, 그 전에 오는 최종 결과는 반영합니다. */
+      const r = voiceRec;
+      setVoiceListening(false);
+      if(r){ try{ r.stop(); }catch(e){} }
+      return;
+    }
+    startVoiceInput();
+  });
+}
+
+/* ============================================================
  * 13. 초기화
  * ============================================================ */
 /* 문서(네이티브) 스크롤 전환 이후: 새로고침 때 브라우저가 이전 화면(예: 관리자 화면)의 스크롤 위치를
@@ -4026,8 +4152,9 @@ if(session && session.pending){
 }
 document.addEventListener('visibilitychange', ()=>{
   if(document.visibilityState === 'visible'){ if(view === 'chat') ensureOwnerPoll(); }
-  else stopOwnerPoll();
+  else { stopOwnerPoll(); cancelVoiceInput(); }
 });
+window.addEventListener('pagehide', ()=>{ cancelVoiceInput(); });
 ensureOwnerPoll();
 
 /* 테스트용 훅 (읽기 전용 상태 확인) */
@@ -4047,6 +4174,7 @@ window.__javsChatDraft = {
     ownerReplies: (session.ownerReplyIds || []).length,
     ownerPolling: !!ownerPollTimer,
     ownerAuthor: ownerAuthorName(),
+    voice: { supported: !!VoiceSR, listening: voiceListening },
     qaHistory: (session.qaHistory || []).length,
     counts: { categories: (cfg.categories || []).length, products: allProducts().length, faqs: (cfg.faqs || []).length }
   }),
