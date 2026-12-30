@@ -545,6 +545,28 @@ input:focus, textarea:focus, select:focus{ border-color:var(--orange); box-shado
 :root[data-theme="dark"] .foot-btn.primary,
 :root[data-theme="dark"] .lock-btn,
 :root[data-theme="dark"] .cf-btn.ok{ color:#141414; }
+
+/* ============================================================
+   기능 버튼 클릭 확인 피드백: 누르는 순간 아주 잠깐 회색으로 변했다가
+   (다크 #595D66 배경 / #FFFFFF 글자, 라이트 #C9CDD4 배경 / #1F2937 글자)
+   180ms ease transition으로 부드럽게 원래 색으로 복귀합니다.
+   ============================================================ */
+button, a.btn, a.qb-btn, .qb-btn, .admin-qb-btn, .btn-save, .btn-reset, .top-btn, .send-btn, .qchip, .tab, .atab, .foot-btn,
+#btnCopyJbotUrl, #linkOpenChrome, #btnSave, #btnResetAll, #btnLock, #btnNewChat, #btnSettings, #btnPingLive{
+  transition:background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform .08s;
+}
+.tap-flash{
+  background-color:#C9CDD4 !important; color:#1F2937 !important; border-color:#C9CDD4 !important;
+  transition:none !important;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .tap-flash{
+    background-color:#595D66 !important; color:#FFFFFF !important; border-color:#595D66 !important;
+  }
+}
+:root[data-theme="dark"] .tap-flash{
+  background-color:#595D66 !important; color:#FFFFFF !important; border-color:#595D66 !important;
+}
 </style>
 </head>
 <body data-view="chat">
@@ -667,7 +689,7 @@ input:focus, textarea:focus, select:focus{ border-color:var(--orange); box-shado
     <div class="admin-banner"><b>관리자 모드</b> · 수정 내용은 입력 즉시 저장되며, 새 대화부터 대화창에 반영됩니다. 비밀번호는 SHA-256 해시로만 검증합니다.</div>
     <div class="admin-quickbar" role="group" aria-label="빠른 작업">
       <button type="button" class="qb-btn" id="btnCopyJbotUrl" aria-label="J봇 주소 링크 복사">🔗 링크 복사</button>
-      <a class="qb-btn" id="linkOpenChrome" href="https://javs6572-dot.github.io/javs-ai/?v=20261230-qb1" target="_blank" rel="noopener">🌐 크롬으로 열기</a>
+      <a class="qb-btn" id="linkOpenChrome" href="https://javs6572-dot.github.io/javs-ai/?v=20261231-tap1&open=admin" target="_blank" rel="noopener">🌐 크롬으로 열기</a>
     </div>
     <nav class="admin-tabs" role="tablist" aria-label="관리자 탭">
       <button type="button" class="atab active" data-tab="tabFlow" role="tab" aria-selected="true">인사말 · 흐름</button>
@@ -968,10 +990,13 @@ input:focus, textarea:focus, select:focus{ border-color:var(--orange); box-shado
 const PREFIX = 'javsaiChat.v1.';
 /* J봇 공개 주소 · 빌드 버전.
    배포할 때마다 APP_BUILD_VERSION과 #linkOpenChrome href의 ?v= 값만 갱신하면
-   관리자 상단 '🔗 링크 복사'·'🌐 크롬으로 열기' 주소가 최신 버전으로 자동 동기화됩니다(크롬 캐시 우회). */
-const APP_BUILD_VERSION = '20261230-qb1';
+   관리자 상단 '🔗 링크 복사'·'🌐 크롬으로 열기' 주소가 최신 버전으로 자동 동기화됩니다(크롬 캐시 우회).
+   · PUBLIC_JBOT_URL       : 방문자용 주소('🔗 링크 복사') — open=admin 없음
+   · PUBLIC_JBOT_ADMIN_URL : '🌐 크롬으로 열기' 전용 — 크롬 간이창에서 바로 관리자 페이지(로그인 유지 시)로 열림 */
+const APP_BUILD_VERSION = '20261231-tap1';
 const PUBLIC_JBOT_BASE = 'https://javs6572-dot.github.io/javs-ai/';
 const PUBLIC_JBOT_URL = PUBLIC_JBOT_BASE + '?v=' + encodeURIComponent(APP_BUILD_VERSION);
+const PUBLIC_JBOT_ADMIN_URL = PUBLIC_JBOT_URL + '&open=admin';
 const SESS_UNLOCKED = 'javsaiChat.session.unlocked';
 const SESS_KEY = 'javsaiChat.session.v1';
 /* 저장(localStorage 쓰기)으로 인한 자동 리로드 직후에만 관리자 화면·탭·스크롤을 되돌리기 위한 일회성 표시.
@@ -3637,7 +3662,7 @@ $('btnLockAdmin').addEventListener('click', lockAdmin);
 
 /* 관리자 상단 '링크 복사': navigator.clipboard.writeText 우선, 안 되면 execCommand('copy') 폴백 → 토스트 */
 /* 빠른 액션 주소는 상단 APP_BUILD_VERSION 기반 PUBLIC_JBOT_URL(?v= 포함) 하나만 씁니다. */
-$('linkOpenChrome').href = PUBLIC_JBOT_URL;
+$('linkOpenChrome').href = PUBLIC_JBOT_ADMIN_URL;
 function copyJbotUrlFallback(text){
   try{
     const ta = document.createElement('textarea');
@@ -3896,6 +3921,50 @@ $('jsonInput').addEventListener('change', e=>{
 });
 
 /* ============================================================
+ * 12-2. 기능 버튼 클릭 확인 피드백 (잠깐 회색 → 원래 색 복귀)
+ * ============================================================ */
+(function initTapFlash(){
+  const TAP_FLASH_MS = 180;
+  const TAP_FLASH_SEL = 'button, a.btn, a.qb-btn, .admin-qb-btn, .btn-save, .btn-reset, .top-btn, .send-btn, .qchip, .tab, .atab, .foot-btn, #btnCopyJbotUrl, #linkOpenChrome, #btnSave, #btnResetAll, #btnLock, #btnNewChat, #btnSettings, #btnPingLive';
+  function pickTarget(e){
+    const t = e && e.target;
+    if(!t || typeof t.closest !== 'function') return null;
+    const el = t.closest(TAP_FLASH_SEL);
+    if(!el) return null;
+    if(el.disabled || el.getAttribute('aria-disabled') === 'true') return null;
+    return el;
+  }
+  function flash(el){
+    if(!el || el.classList.contains('tap-flash')) return;
+    el.classList.add('tap-flash');
+    setTimeout(()=>{ el.classList.remove('tap-flash'); }, TAP_FLASH_MS);
+  }
+  /* 짧은 햅틱 진동(15ms) — 미지원(iOS·일부 WebView)·권한 없음·꺼짐 환경에서도 에러 없이 조용히 넘어갑니다 */
+  function haptic(){
+    if(!navigator.vibrate) return;
+    try{ navigator.vibrate(15); }catch(e){}
+  }
+  const downAt = new WeakMap();
+  /* pointerdown: 누르는 순간 즉시 회색 표시 + 진동 1회 — 클릭 처리·새 창 열기·저장 리로드보다 먼저 눈에 띄도록 */
+  document.addEventListener('pointerdown', e=>{
+    const el = pickTarget(e);
+    if(!el) return;
+    downAt.set(el, Date.now());
+    flash(el);
+    haptic();
+  }, true);
+  /* click: 키보드(Enter/Space) 등 pointerdown 없이 생긴 클릭도 같은 피드백(pointerdown이 이미 진동을 냈으면 진동은 중복하지 않음) */
+  document.addEventListener('click', e=>{
+    const el = pickTarget(e);
+    if(!el) return;
+    flash(el);
+    const t = downAt.get(el);
+    if(t && Date.now() - t <= 3000){ downAt.delete(el); }
+    else { haptic(); }
+  }, true);
+})();
+
+/* ============================================================
  * 13. 초기화
  * ============================================================ */
 /* 문서(네이티브) 스크롤 전환 이후: 새로고침 때 브라우저가 이전 화면(예: 관리자 화면)의 스크롤 위치를
@@ -3909,6 +3978,24 @@ if(!session){ newChat({ silent:true }); }
    '이 기기에서 로그인 유지'가 켜져 있어도 첫 화면은 채팅방이고, 하단 '관리자 페이지'를 누르면
    비밀번호 없이 바로 관리자 화면이 열립니다. */
 (function initView(){
+  /* '🌐 크롬으로 열기' 전용 주소(?open=admin): 이때만 관리자 화면(로그인 유지 중) 또는
+     비밀번호 잠금 화면으로 바로 엽니다. 다른 일반 진입(아이콘·재입장·🔗 링크 복사 주소)은
+     언제나 채팅방(chat) 첫 화면입니다. 처리 직후 주소창에서 open 파라미터만 지워
+     새로고침·재방문 때 다시 관리자로 고정되지 않게 합니다. */
+  let openAdmin = false;
+  try{
+    const u = new URL(location.href);
+    if(u.searchParams.get('open') === 'admin'){
+      openAdmin = true;
+      u.searchParams.delete('open');
+      const qs = u.searchParams.toString();
+      history.replaceState(null, '', u.pathname + (qs ? ('?' + qs) : '') + u.hash);
+    }
+  }catch(e){}
+  if(openAdmin){
+    if(isAdminUnlocked()) showView('admin'); else showView('lock');
+    return;
+  }
   const keep = takeKeepAdminView();
   if(keep && isAdminUnlocked()){
     if(typeof keep.tab === 'string' && ADMIN_TABS.indexOf(keep.tab) >= 0) activeAdminTab = keep.tab;
