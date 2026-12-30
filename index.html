@@ -83,7 +83,7 @@ button{ cursor:pointer; }
 /* ---------- Chat header ---------- */
 .chat-top{
   flex-shrink:0; display:flex; align-items:center; justify-content:space-between; gap:8px;
-  padding:calc(8px + env(safe-area-inset-top)) 12px 8px; background:var(--top); border-bottom:1px solid var(--line);
+  padding:calc(6px + env(safe-area-inset-top)) 12px 6px; background:var(--top); border-bottom:1px solid var(--line);
 }
 .brand{ display:flex; align-items:center; gap:8px; min-width:0; background:none; border:none; padding:0; color:var(--ink); text-align:left; }
 .brand-badge{ width:36px; height:36px; border-radius:11px; flex:0 0 36px; display:block; box-shadow:var(--shadow); }
@@ -108,17 +108,17 @@ button{ cursor:pointer; }
 /* ---------- Feed ---------- */
 .feed{
   flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y;
-  padding:14px 12px 10px; display:flex; flex-direction:column; gap:12px; background:var(--bg);
+  padding:10px 12px 10px; display:flex; flex-direction:column; gap:10px; background:var(--bg);
 }
 .msg{ display:flex; max-width:100%; }
 .msg.bot{ align-items:flex-start; gap:8px; }
 .avatar{ width:30px; height:30px; border-radius:10px; flex:0 0 30px; margin-top:2px; object-fit:cover; box-shadow:var(--shadow); }
-.col{ min-width:0; flex:1; display:flex; flex-direction:column; align-items:flex-start; gap:5px; }
+.col{ min-width:0; flex:1; display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
 .name{ font-size:var(--fs-small); font-weight:700; color:var(--muted); margin-left:2px; }
 .bubble, .msg{ scroll-margin-top:12px; }
 .bubble{
   background:var(--bubble); color:var(--ink); border:1px solid var(--bubble-line); border-radius:4px 18px 18px 18px;
-  padding:10px 13px; font-size:var(--fs-bubble); line-height:1.58; box-shadow:var(--shadow); overflow-wrap:anywhere; max-width:100%;
+  padding:9px 13px; font-size:var(--fs-bubble); line-height:1.58; box-shadow:var(--shadow); overflow-wrap:anywhere; max-width:100%;
 }
 .bubble .txt{ white-space:pre-wrap; word-break:break-word; }
 .bubble .txt a.inline-link{ color:inherit; text-decoration:underline; text-underline-offset:2px; font-weight:700; word-break:break-all; }
@@ -177,6 +177,11 @@ button{ cursor:pointer; }
 .qchip.picked{ border-color:var(--orange); background:var(--orange-soft); color:var(--orange-deep); font-weight:800; }
 .qchip.picked::before{ content:"✓"; font-weight:900; }
 .qchip.primary{ border-color:var(--orange); background:var(--orange); color:#141414; font-weight:900; }
+/* 폴드 펼침(≥560px, 앱 칼럼 498px) 등 넓은 화면: 질문1 7개 칩이 한 줄에 여유 있게 들어가도록 좌우 여백·간격만 살짝 압축(높이 44px 터치 크기는 그대로) */
+@media (min-width:560px){
+  .chip-wrap{ gap:5px; }
+  .qchip{ padding:0 9px; letter-spacing:-.01em; }
+}
 .pick-bar{ display:flex; gap:8px; margin-top:4px; width:100%; }
 .pick-done{
   flex:1; min-height:46px; border-radius:13px; border:1px solid var(--orange); background:var(--orange); color:#141414;
