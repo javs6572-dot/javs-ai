@@ -908,7 +908,10 @@ input:focus, textarea:focus, select:focus{ border-color:var(--orange); box-shado
 const PREFIX = 'javsaiChat.v1.';
 const SESS_UNLOCKED = 'javsaiChat.session.unlocked';
 const SESS_KEY = 'javsaiChat.session.v1';
-const SESS_VIEW = 'javsaiChat.session.view';
+/* 저장(localStorage 쓰기)으로 인한 자동 리로드 직후에만 관리자 화면·탭·스크롤을 되돌리기 위한 일회성 표시.
+   일반 방문·새 탭·새로고침(재실행)에서는 무시하고 항상 채팅방(chat)으로 시작합니다. */
+const SESS_KEEP = 'javsaiChat.session.keepAdminView';
+const KEEP_TTL_MS = 8000;
 const SESS_FLASH = 'javsaiChat.session.flash';
 const SESS_PREFS = 'javsaiChat.session.visitorPrefs';
 const SESS_PREFS_REPAIR = 'javsaiChat.session.visitorPrefsRepair';
@@ -1626,6 +1629,9 @@ function persist(section){
     const v = typeof cfg[section] === 'string' ? cfg[section] : JSON.stringify(cfg[section]);
     /* 이미 같은 값이 저장돼 있으면 다시 쓰지 않습니다(불필요한 상태 동기화·화면 새로고침 방지) */
     if(localStorage.getItem(PREFIX+section) === v) return false;
+    /* Pickle 미니앱은 localStorage에 쓰는 순간 페이지를 다시 불러옵니다. 그 저장 때문에 다시 불릴 때만
+       보던 관리자 화면·탭·스크롤을 되돌리도록 일회성 표시를 남깁니다. */
+    markKeepAdminView();
     localStorage.setItem(PREFIX+section, v);
     lastSavedAt = new Date().toISOString();
     localStorage.setItem(PREFIX+'savedAt', lastSavedAt);
@@ -1635,11 +1641,11 @@ function persist(section){
 }
 
 /* ------------------------------------------------------------
- * 3-1. 보던 화면 기억 (세션 동안)
- * 설정 저장 후 페이지를 다시 불러와도
- * 관리자 화면·탭·스크롤 위치를 그대로 되돌리기 위해 sessionStorage에 저장합니다.
+ * 3-1. 저장으로 인한 자동 리로드 직후에만 관리자 화면 되돌리기 (일회성)
+ * Pickle 미니앱은 localStorage에 쓰는 순간 페이지를 다시 불러옵니다.
+ * 그때만 보던 관리자 화면·탭·스크롤 위치를 sessionStorage의 일회성 표시로 되돌리고,
+ * 일반 방문·새 탭·새로고침에서는 항상 채팅방(chat)으로 시작합니다.
  * ------------------------------------------------------------ */
-let _viewScrollTimer = null;
 /* 관리자 화면은 문서(html/body) 네이티브 스크롤을 씁니다 — 스크롤 값도 window/document 기준으로 읽고 씁니다. */
 function getAdminScroll(){
   try{ return Math.round(window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0); }catch(e){ return 0; }
@@ -1651,18 +1657,28 @@ function setAdminScroll(y){
   try{ document.body.scrollTop = v; }catch(e){}
 }
 function currentAdminScroll(){ return getAdminScroll(); }
-function saveViewState(){
+function markKeepAdminView(tab, scroll){
+  if(view !== 'admin') return;
   try{
-    sessionStorage.setItem(SESS_VIEW, JSON.stringify({
-      view: view, tab: activeAdminTab, scroll: view === 'admin' ? currentAdminScroll() : 0
+    sessionStorage.setItem(SESS_KEEP, JSON.stringify({
+      view: 'admin',
+      tab: (typeof tab === 'string' && tab) ? tab : activeAdminTab,
+      scroll: Math.max(0, Number(scroll != null ? scroll : currentAdminScroll()) || 0),
+      t: Date.now()
     }));
   }catch(e){}
 }
-function loadViewState(){
+/* 일회성: 읽는 즉시 지우고, 너무 오래된 표시(저장 직후 리로드가 아니었던 경우)는 버립니다. */
+function takeKeepAdminView(){
   try{
-    const o = JSON.parse(sessionStorage.getItem(SESS_VIEW) || 'null');
-    return (o && typeof o === 'object') ? o : null;
-  }catch(e){ return null; }
+    const raw = sessionStorage.getItem(SESS_KEEP);
+    if(!raw) return null;
+    sessionStorage.removeItem(SESS_KEEP);
+    const o = JSON.parse(raw);
+    if(!o || o.view !== 'admin') return null;
+    if(Date.now() - (Number(o.t) || 0) > KEEP_TTL_MS) return null;
+    return o;
+  }catch(e){ try{ sessionStorage.removeItem(SESS_KEEP); }catch(_){} return null; }
 }
 function getRememberedAdminHash(){
   try{ return localStorage.getItem(ADMIN_REMEMBER_KEY) || ''; }catch(e){ return ''; }
@@ -1699,7 +1715,6 @@ function showView(name, opts){
     setTimeout(()=>{ try{ $('lockInput').focus(); }catch(e){} }, 60);
   }
   if(name === 'chat'){ ensureOwnerPoll(); } else { stopOwnerPoll(); }
-  if(!(opts && opts.skipSaveState)) saveViewState();
 }
 function updateTabbar(){
   const c = $('tabChat'), a = $('tabAdmin');
@@ -2904,6 +2919,7 @@ async function changePassword(){
   const curHash = await sha256Hex(cur.value);
   if(curHash !== getAdminHash()){ toast('현재 비밀번호가 맞지 않습니다.'); cur.value=''; cur.focus(); return; }
   const newHash = await sha256Hex(n1.value);
+  markKeepAdminView();
   try{ localStorage.setItem(ADMIN_HASH_KEY, newHash); localStorage.removeItem(ADMIN_REMEMBER_KEY); localStorage.setItem(PREFIX+'savedAt', new Date().toISOString()); lastSavedAt = new Date().toISOString(); }catch(e){}
   cur.value=''; n1.value=''; n2.value='';
   let syncMsg = '';
@@ -3369,6 +3385,7 @@ function confirmRestore(){
   openConfirm('초기 시나리오 복원', '<p class="cf-text">관리자에서 수정한 <b>문구·분류·제품·FAQ·설정</b>을 모두 지우고 <b>기본 8단계 시나리오</b>로 되돌립니다. 계속할까요?</p>', '초기 시나리오로 복원', ()=>{ doRestore(); });
 }
 function doRestore(){
+  markKeepAdminView();
   try{
     STORE_KEYS.forEach(k=>localStorage.removeItem(PREFIX+k));
     localStorage.removeItem(PREFIX+'savedAt');
@@ -3535,18 +3552,13 @@ $('btnLockBrand').addEventListener('click', ()=>showView('chat'));
 
 /* admin tabs */
 document.querySelectorAll('.atab').forEach(b=>{
-  b.addEventListener('click', ()=>{ activeAdminTab = b.dataset.tab; renderAdmin(); setAdminScroll(0); saveViewState(); });
+  b.addEventListener('click', ()=>{ activeAdminTab = b.dataset.tab; renderAdmin(); setAdminScroll(0); });
 });
-window.addEventListener('scroll', ()=>{
-  if(view !== 'admin') return;
-  clearTimeout(_viewScrollTimer);
-  _viewScrollTimer = setTimeout(saveViewState, 120);
-}, { passive:true });
 $('btnSave').addEventListener('click', (ev)=>{
   if(ev && ev.preventDefault) ev.preventDefault();
   const keepTab = activeAdminTab;
   const keepScroll = getAdminScroll();
-  if(!String(cfg.greeting || '').trim()){ toast('고정 인사말을 입력해 주세요.'); activeAdminTab = 'tabFlow'; renderAdmin(); setAdminScroll(0); saveViewState(); return; }
+  if(!String(cfg.greeting || '').trim()){ toast('고정 인사말을 입력해 주세요.'); activeAdminTab = 'tabFlow'; renderAdmin(); setAdminScroll(0); return; }
   /* 달라진 값만 저장합니다(입력 중 이미 저장된 값은 건너뛰어 불필요한 동기화를 막습니다) */
   let wrote = 0;
   STORE_KEYS.forEach(k=>{ if(persist(k)) wrote++; });
@@ -3560,7 +3572,8 @@ $('btnSave').addEventListener('click', (ev)=>{
   setAdminScroll(keepScroll);
   requestAnimationFrame(()=>setAdminScroll(keepScroll));
   try{ sessionStorage.setItem(SESS_FLASH, '저장되었습니다.'); }catch(e){}
-  saveViewState();
+  /* 이 저장으로 페이지가 곧 다시 불려도 보던 탭·스크롤을 그대로 되돌립니다(일회성) */
+  markKeepAdminView(keepTab, keepScroll);
   toast('저장되었습니다.');
 });
 $('btnRestoreQuick').addEventListener('click', confirmRestore);
@@ -3719,36 +3732,22 @@ $('jsonInput').addEventListener('change', e=>{
  * ============================================================ */
 applyVisitorPrefs();
 if(!session){ newChat({ silent:true }); }
-/* 다시 불러와져도(저장 동기화 등) 보던 화면 그대로: 관리자 화면이면 탭·스크롤 위치까지 복원 */
+/* 첫 화면은 항상 채팅방(chat)입니다.
+   저장(localStorage 쓰기)으로 페이지가 곧바로 다시 불렸을 때만, 직전에 남긴 일회성 표시로
+   보던 관리자 화면·탭·스크롤을 되돌립니다. (새 방문·새 탭·새로고침·앱 재실행은 항상 chat)
+   '이 기기에서 로그인 유지'가 켜져 있어도 첫 화면은 채팅방이고, 하단 '관리자 페이지'를 누르면
+   비밀번호 없이 바로 관리자 화면이 열립니다. */
 (function initView(){
-  const saved = loadViewState();
-  let target = 'chat';
-  let restoreScroll = 0;
-  const remembered = isAdminRemembered();
-  if(remembered && (!saved || saved.view !== 'chat')){
-    /* 이 기기에서 로그인 유지: 앱을 껐다 켜도(새 세션) 자동으로 관리자 화면으로 */
-    if(saved && typeof saved.tab === 'string' && ADMIN_TABS.indexOf(saved.tab) >= 0) activeAdminTab = saved.tab;
-    target = 'admin';
-    if(saved && saved.view === 'admin') restoreScroll = Math.max(0, Number(saved.scroll) || 0);
-  } else if(saved && saved.view === 'admin' && isAdminUnlocked()){
-    if(typeof saved.tab === 'string' && ADMIN_TABS.indexOf(saved.tab) >= 0) activeAdminTab = saved.tab;
-    target = 'admin';
-    restoreScroll = Math.max(0, Number(saved.scroll) || 0);
-  } else if(saved && saved.view === 'lock'){
-    target = 'lock';
-  }
-  if(target === 'admin'){
-    /* 관리자 화면을 먼저 그린 뒤(그리는 동안 저장된 스크롤 값을 0으로 덮지 않도록 skipSaveState·skipScrollReset) 한 번 더 복원합니다 */
-    showView('admin', { skipSaveState:true, skipScrollReset:true });
-    if(restoreScroll > 0){
-      setAdminScroll(restoreScroll);
-      requestAnimationFrame(()=>{ try{ setAdminScroll(restoreScroll); }catch(e){} saveViewState(); });
-    } else {
-      setAdminScroll(0);
-      saveViewState();
-    }
+  const keep = takeKeepAdminView();
+  if(keep && isAdminUnlocked()){
+    if(typeof keep.tab === 'string' && ADMIN_TABS.indexOf(keep.tab) >= 0) activeAdminTab = keep.tab;
+    const restoreScroll = Math.max(0, Number(keep.scroll) || 0);
+    /* 관리자 화면을 먼저 그린 뒤(그리는 동안 저장된 스크롤 값을 0으로 덮지 않도록 skipScrollReset) 한 번 더 복원합니다 */
+    showView('admin', { skipScrollReset:true });
+    setAdminScroll(restoreScroll);
+    requestAnimationFrame(()=>{ try{ setAdminScroll(restoreScroll); }catch(e){} });
   } else {
-    showView(target);
+    showView('chat');
   }
 })();
 try{
