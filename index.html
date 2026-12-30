@@ -287,8 +287,22 @@ button{ cursor:pointer; }
 }
 .sub-title{ font-size:16px; font-weight:900; letter-spacing:-.02em; display:flex; align-items:center; gap:6px; }
 .sub-actions{ display:flex; gap:6px; align-items:center; }
-.sub-body{ flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; padding:12px 12px 28px; }
+.sub-body{ flex:none; padding:12px 12px calc(132px + env(safe-area-inset-bottom)); }
 .sub-body-inner{ max-width:720px; margin:0 auto; }
+.admin-sticky{ flex-shrink:0; }
+/* 관리자 화면은 중첩 내부 스크롤(.sub-body overflow-y:auto) 대신 문서(html/body) 네이티브 스크롤을 씁니다.
+   안드로이드 WebView·Pickle 미니앱에서 높이 고정 flex 안의 내부 터치 스크롤이 막히던 문제를 없애기 위함입니다. */
+html.is-admin{
+  height:auto; min-height:100%; overflow-x:hidden; overflow-y:auto; overscroll-behavior:auto;
+  /* 관리자 UI는 방문자 글씨 크기(data-font)와 무관하게 항상 기본 크기 */
+  --fs-bubble:15px; --fs-small:11.5px; --fs-chip:13px; --fs-input:16px; --fs-ph:14px; --fs-btn:13.5px; --fs-row:14.5px; --fs-tab:10.5px;
+}
+html.is-admin body{ height:auto; min-height:100vh; min-height:100dvh; overflow:visible; overscroll-behavior:auto; }
+html.is-admin .app{ height:auto; min-height:100vh; min-height:100dvh; overflow:visible; display:block; }
+html.is-admin #adminScreen{ display:flex; flex-direction:column; flex:none; min-height:100vh; min-height:100dvh; overflow:visible; }
+html.is-admin .admin-sticky{ position:sticky; top:0; z-index:30; background:var(--bg); box-shadow:0 1px 0 var(--line); }
+html.is-admin .sub-body{ flex:1 0 auto; overflow:visible; touch-action:auto; overscroll-behavior:auto; }
+html.is-admin .admin-foot{ position:sticky; bottom:0; z-index:30; box-shadow:0 -1px 0 var(--line); }
 .admin-banner{ flex-shrink:0; background:var(--orange-soft); color:var(--orange-deep); font-size:11.5px; line-height:1.45; padding:7px 13px; border-bottom:1px solid var(--orange-border); }
 .admin-banner b{ font-weight:800; }
 .admin-tabs{ flex-shrink:0; display:flex; gap:5px; padding:8px 10px; overflow-x:auto; border-bottom:1px solid var(--line); background:var(--bg); scrollbar-width:none; }
@@ -585,6 +599,7 @@ input:focus, textarea:focus, select:focus{ border-color:var(--orange); box-shado
 
   <!-- ================= ADMIN ================= -->
   <section class="screen" id="adminScreen" hidden>
+    <div class="admin-sticky">
     <header class="sub-top">
       <button type="button" class="back-btn" id="btnBackChat">← 채팅 화면</button>
       <div class="sub-title">J봇 관리자 페이지</div>
@@ -600,6 +615,7 @@ input:focus, textarea:focus, select:focus{ border-color:var(--orange); box-shado
       <button type="button" class="atab" data-tab="tabIntervene" role="tab" aria-selected="false">상담 · 개입</button>
       <button type="button" class="atab" data-tab="tabSettings" role="tab" aria-selected="false">설정</button>
     </nav>
+    </div>
     <main class="sub-body" id="adminBody">
       <div class="sub-body-inner">
         <div id="tabFlow" class="tab-panel"></div>
@@ -1568,9 +1584,17 @@ function persist(section){
  * 관리자 화면·탭·스크롤 위치를 그대로 되돌리기 위해 sessionStorage에 저장합니다.
  * ------------------------------------------------------------ */
 let _viewScrollTimer = null;
-function currentAdminScroll(){
-  try{ return Math.round(adminBody.scrollTop || 0); }catch(e){ return 0; }
+/* 관리자 화면은 문서(html/body) 네이티브 스크롤을 씁니다 — 스크롤 값도 window/document 기준으로 읽고 씁니다. */
+function getAdminScroll(){
+  try{ return Math.round(window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0); }catch(e){ return 0; }
 }
+function setAdminScroll(y){
+  const v = Math.max(0, Number(y) || 0);
+  try{ window.scrollTo(0, v); }catch(e){}
+  try{ document.documentElement.scrollTop = v; }catch(e){}
+  try{ document.body.scrollTop = v; }catch(e){}
+}
+function currentAdminScroll(){ return getAdminScroll(); }
 function saveViewState(){
   try{
     sessionStorage.setItem(SESS_VIEW, JSON.stringify({
@@ -1603,12 +1627,15 @@ function isAdminUnlocked(){
 function showView(name, opts){
   view = name;
   document.body.dataset.view = name;
+  /* 관리자 화면일 때만 문서(html/body) 네이티브 스크롤 모드로 전환 (채팅·잠금 화면은 기존 고정 레이아웃 유지) */
+  document.documentElement.classList.toggle('is-admin', name === 'admin');
+  if(name !== 'admin'){ setAdminScroll(0); }
   chatScreen.hidden = name !== 'chat';
   lockScreen.hidden = name !== 'lock';
   adminScreen.hidden = name !== 'admin';
   updateTabbar();
   if(name === 'chat'){ renderFeed(); updateComposer(); updateInputPlaceholder(); if(!focusConsumed) scrollBottom(); }
-  else if(name === 'admin'){ renderAdmin(); }
+  else if(name === 'admin'){ renderAdmin(); if(!(opts && opts.skipScrollReset)) setAdminScroll(0); }
   else if(name === 'lock'){
     $('lockError').textContent = '';
     $('lockInput').value = '';
@@ -2848,14 +2875,14 @@ function renderAdmin(){
   renderActivePanel();
 }
 function renderActivePanel(){
-  const st = adminBody.scrollTop;
+  const st = getAdminScroll();
   if(activeAdminTab === 'tabFlow') renderTabFlow();
   else if(activeAdminTab === 'tabCategories') renderTabCategories();
   else if(activeAdminTab === 'tabFaq') renderTabFaq();
   else if(activeAdminTab === 'tabIntervene') renderTabIntervene();
   else renderTabSettings();
   autosizeAdminTextareas();
-  adminBody.scrollTop = st;
+  setAdminScroll(st);
 }
 function autosizeAdminTextareas(){
   document.querySelectorAll('#adminBody textarea[data-autosize]').forEach(t=>{
@@ -3108,9 +3135,9 @@ async function loadInterveneSessions(){
 }
 function renderInterveneNow(){
   if(view !== 'admin' || activeAdminTab !== 'tabIntervene') return;
-  const st = adminBody.scrollTop;
+  const st = getAdminScroll();
   renderTabIntervene();
-  adminBody.scrollTop = st;
+  setAdminScroll(st);
 }
 function addLocalFaqFromOwnerReply(no, text){
   const s = (ivState.sessions || []).find(x=>x.no === no) || {};
@@ -3182,7 +3209,6 @@ function renderTabSettings(){
       <div class="field"><label>설명</label><textarea rows="2" data-fl-field="desc" data-autosize="1">${esc(x.desc || '')}</textarea></div>
       <div class="field"><label>URL</label><input type="text" data-fl-field="url" value="${esc(x.url || '')}"></div>
     </div>`).join('');
-  const vd = cfg.visitorDefaults || { theme:'system', fontSize:'normal' };
   const rt = cfg.realtime || DEFAULT_REALTIME;
   const ruleRows = [
     ['purchaseCard','구매·가격 문의 → 5D5 마트 링크 자동 추가','‘구매·얼마·어디서 사요’ 질문 답변에 제품구매링크 줄을 붙입니다.'],
@@ -3217,25 +3243,6 @@ function renderTabSettings(){
     <p class="hint" style="margin:0">질문8에서 ‘없음’을 누르면 마무리 안내 말 아래에 이 순서대로 카드가 나옵니다. 제목·설명·URL을 고칠 수 있습니다.</p>
   </div>
   ${fl}
-  <div class="card">
-    <h3>방문자 기본 화면 · 글씨 크기</h3>
-    <p class="hint" style="margin:0 0 8px">방문자가 설정을 따로 고르지 않았을 때 적용되는 기본값입니다. 여기서 바꾸면 이 기기에 저장된 방문자 선택도 지워지고 새 기본값이 바로 적용됩니다.</p>
-    <div class="field"><label>기본 화면 모드</label>
-      <div class="seg" role="group" aria-label="기본 화면 모드">
-        <button type="button" data-vd-theme="system" class="${vd.theme === 'system' ? 'on' : ''}">기기 설정</button>
-        <button type="button" data-vd-theme="light" class="${vd.theme === 'light' ? 'on' : ''}">주간</button>
-        <button type="button" data-vd-theme="dark" class="${vd.theme === 'dark' ? 'on' : ''}">야간</button>
-      </div>
-    </div>
-    <div class="field"><label>기본 글씨 크기</label>
-      <div class="seg seg-4" role="group" aria-label="기본 글씨 크기">
-        <button type="button" data-vd-font="small" class="${vd.fontSize === 'small' ? 'on' : ''}">작게</button>
-        <button type="button" data-vd-font="normal" class="${vd.fontSize === 'normal' ? 'on' : ''}">보통</button>
-        <button type="button" data-vd-font="large" class="${vd.fontSize === 'large' ? 'on' : ''}">크게</button>
-        <button type="button" data-vd-font="xlarge" class="${vd.fontSize === 'xlarge' ? 'on' : ''}">아주 크게</button>
-      </div>
-    </div>
-  </div>
   <div class="card">
     <h3>기본 링크 · 연락처</h3>
     ${linkFields.map(([k,l])=>`<div class="field"><label>${l}</label><input type="text" data-link="${k}" value="${esc(cfg.links[k] || '')}"></div>`).join('')}
@@ -3471,9 +3478,9 @@ $('btnLockBrand').addEventListener('click', ()=>showView('chat'));
 
 /* admin tabs */
 document.querySelectorAll('.atab').forEach(b=>{
-  b.addEventListener('click', ()=>{ activeAdminTab = b.dataset.tab; renderAdmin(); adminBody.scrollTop = 0; saveViewState(); });
+  b.addEventListener('click', ()=>{ activeAdminTab = b.dataset.tab; renderAdmin(); setAdminScroll(0); saveViewState(); });
 });
-adminBody.addEventListener('scroll', ()=>{
+window.addEventListener('scroll', ()=>{
   if(view !== 'admin') return;
   clearTimeout(_viewScrollTimer);
   _viewScrollTimer = setTimeout(saveViewState, 120);
@@ -3481,8 +3488,8 @@ adminBody.addEventListener('scroll', ()=>{
 $('btnSave').addEventListener('click', (ev)=>{
   if(ev && ev.preventDefault) ev.preventDefault();
   const keepTab = activeAdminTab;
-  const keepScroll = adminBody.scrollTop;
-  if(!String(cfg.greeting || '').trim()){ toast('고정 인사말을 입력해 주세요.'); activeAdminTab = 'tabFlow'; renderAdmin(); adminBody.scrollTop = 0; saveViewState(); return; }
+  const keepScroll = getAdminScroll();
+  if(!String(cfg.greeting || '').trim()){ toast('고정 인사말을 입력해 주세요.'); activeAdminTab = 'tabFlow'; renderAdmin(); setAdminScroll(0); saveViewState(); return; }
   /* 달라진 값만 저장합니다(입력 중 이미 저장된 값은 건너뛰어 불필요한 동기화를 막습니다) */
   let wrote = 0;
   STORE_KEYS.forEach(k=>{ if(persist(k)) wrote++; });
@@ -3493,7 +3500,8 @@ $('btnSave').addEventListener('click', (ev)=>{
   /* 저장 후에도 보던 탭·스크롤 위치를 그대로 유지합니다 */
   activeAdminTab = keepTab;
   if(activeAdminTab === 'tabSettings'){ renderTabSettings(); autosizeAdminTextareas(); }
-  adminBody.scrollTop = keepScroll;
+  setAdminScroll(keepScroll);
+  requestAnimationFrame(()=>setAdminScroll(keepScroll));
   try{ sessionStorage.setItem(SESS_FLASH, '저장되었습니다.'); }catch(e){}
   saveViewState();
   toast('저장되었습니다.');
@@ -3540,7 +3548,8 @@ adminBody.addEventListener('change', e=>{
   if(el.id === 'rtEnabled'){
     if(!cfg.realtime) cfg.realtime = clone(DEFAULT_REALTIME);
     cfg.realtime.enabled = el.checked; persist('realtime');
-    const st = adminBody.scrollTop; renderTabSettings(); autosizeAdminTextareas(); adminBody.scrollTop = st;
+    const st = getAdminScroll(); renderTabSettings(); autosizeAdminTextareas(); setAdminScroll(st);
+    requestAnimationFrame(()=>setAdminScroll(st));
     toast(el.checked ? '실시간 Gemini 서버 연결: ON' : '실시간 Gemini 서버 연결: OFF');
     return;
   }
@@ -3560,25 +3569,6 @@ adminBody.addEventListener('toggle', e=>{
 }, true);
 
 adminBody.addEventListener('click', e=>{
-  const vdt = e.target.closest('[data-vd-theme]');
-  if(vdt){
-    const st = adminBody.scrollTop;
-    cfg.visitorDefaults.theme = vdt.dataset.vdTheme; persist('visitorDefaults');
-    /* 기본 화면 모드를 바꾸면 이 기기에 저장된 방문자 선택은 지우고 새 기본값을 바로 적용합니다 */
-    if(visitorPrefs.theme){ visitorPrefs.theme = ''; saveVisitorPrefs(); }
-    applyVisitorPrefs(); renderTabSettings(); autosizeAdminTextareas();
-    adminBody.scrollTop = st; saveViewState(); return;
-  }
-  const vdf = e.target.closest('[data-vd-font]');
-  if(vdf){
-    const st = adminBody.scrollTop;
-    cfg.visitorDefaults.fontSize = vdf.dataset.vdFont; persist('visitorDefaults');
-    /* 기본 글씨 크기를 바꾸면 이 기기에 저장된 방문자 글씨 크기 선택은 지우고 새 기본값을 바로 보여 줍니다 */
-    if(visitorPrefs.fontSize){ visitorPrefs.fontSize = ''; saveVisitorPrefs(); }
-    applyVisitorPrefs(); renderTabSettings(); autosizeAdminTextareas();
-    adminBody.scrollTop = st; saveViewState(); return;
-  }
-
   const btn = e.target.closest('button[data-act]'); if(!btn) return;
   const act = btn.dataset.act;
 
@@ -3691,12 +3681,13 @@ if(!session){ newChat({ silent:true }); }
     target = 'lock';
   }
   if(target === 'admin'){
-    /* 관리자 화면을 먼저 그린 뒤(그리는 동안 저장된 스크롤 값을 0으로 덮지 않도록 skipSaveState) 한 번 더 복원합니다 */
-    showView('admin', { skipSaveState:true });
+    /* 관리자 화면을 먼저 그린 뒤(그리는 동안 저장된 스크롤 값을 0으로 덮지 않도록 skipSaveState·skipScrollReset) 한 번 더 복원합니다 */
+    showView('admin', { skipSaveState:true, skipScrollReset:true });
     if(restoreScroll > 0){
-      adminBody.scrollTop = restoreScroll;
-      requestAnimationFrame(()=>{ try{ adminBody.scrollTop = restoreScroll; }catch(e){} saveViewState(); });
+      setAdminScroll(restoreScroll);
+      requestAnimationFrame(()=>{ try{ setAdminScroll(restoreScroll); }catch(e){} saveViewState(); });
     } else {
+      setAdminScroll(0);
       saveViewState();
     }
   } else {
