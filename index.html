@@ -24,6 +24,7 @@
   --charcoal:#141414; --on-charcoal:#FFFFFF;
   --user-bg:#FEE500; --user-fg:#141414; --user-line:rgba(20,20,20,.16);
   --ref-bg:#FFF1E8; --ref-fg:#7A2C00; --ref-border:rgba(251,78,2,.55);
+  --ref-copy-bg:#FFD5A8; --ref-copy-fg:#3B1600; --ref-copy-line:rgba(251,78,2,.75); --ref-copy-active:#FFBE85;
   --notice-bg:#FFF4EC; --notice-fg:#7A2E00;
   --input-bg:#FFFFFF;
   --danger:#C62828; --ok:#1B7F3B;
@@ -38,7 +39,8 @@
     --disc-fg:#CFC8BD; --disc-line:#4A453E;
     --orange-soft:#3A1E0E; --orange-deep:#FFB48F; --orange-border:rgba(251,78,2,.45);
     --user-bg:#FEE500; --user-fg:#141414; --user-line:rgba(20,20,20,.2);
-    --ref-bg:#42220F; --ref-fg:#FFD2B8; --ref-border:rgba(251,78,2,.7);
+    --ref-bg:#42220F; --ref-fg:#FFE8D6; --ref-border:rgba(251,78,2,.7);
+    --ref-copy-bg:#FEE500; --ref-copy-fg:#141414; --ref-copy-line:#FB4E02; --ref-copy-active:#E6CF00;
     --notice-bg:#2A1A10; --notice-fg:#FFC6A8;
     --input-bg:#211F1C;
     --danger:#FF8A80; --ok:#7ADB9B;
@@ -52,7 +54,8 @@
   --disc-fg:#CFC8BD; --disc-line:#4A453E;
   --orange-soft:#3A1E0E; --orange-deep:#FFB48F; --orange-border:rgba(251,78,2,.45);
   --user-bg:#FEE500; --user-fg:#141414; --user-line:rgba(20,20,20,.2);
-  --ref-bg:#42220F; --ref-fg:#FFD2B8; --ref-border:rgba(251,78,2,.7);
+  --ref-bg:#42220F; --ref-fg:#FFE8D6; --ref-border:rgba(251,78,2,.7);
+  --ref-copy-bg:#FEE500; --ref-copy-fg:#141414; --ref-copy-line:#FB4E02; --ref-copy-active:#E6CF00;
   --notice-bg:#2A1A10; --notice-fg:#FFC6A8;
   --input-bg:#211F1C;
   --danger:#FF8A80; --ok:#7ADB9B;
@@ -145,10 +148,10 @@ button{ cursor:pointer; }
 }
 .ref-chip span{ flex-shrink:0; }
 .ref-copy{
-  flex:0 0 auto; min-height:44px; min-width:44px; padding:0 10px; border:none; border-left:1px solid var(--ref-border);
-  background:transparent; color:var(--ref-fg); font-size:11.5px; font-weight:800; line-height:1;
+  flex:0 0 auto; min-height:44px; min-width:44px; padding:0 11px; border:none; border-left:2px solid var(--ref-copy-line);
+  background:var(--ref-copy-bg); color:var(--ref-copy-fg); font-size:11.5px; font-weight:800; line-height:1;
 }
-.ref-copy:active{ background:rgba(251,78,2,.18); }
+.ref-copy:active{ background:var(--ref-copy-active); }
 
 .greet-chips{ display:flex; flex-direction:column; gap:6px; margin-top:2px; width:100%; }
 .chip-guide{ font-size:var(--fs-small); color:var(--muted); margin-left:2px; line-height:1.45; }
