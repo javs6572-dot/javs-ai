@@ -910,6 +910,9 @@ const SESS_UNLOCKED = 'javsaiChat.session.unlocked';
 const SESS_KEY = 'javsaiChat.session.v1';
 const SESS_VIEW = 'javsaiChat.session.view';
 const SESS_FLASH = 'javsaiChat.session.flash';
+const SESS_PREFS = 'javsaiChat.session.visitorPrefs';
+const SESS_PREFS_REPAIR = 'javsaiChat.session.visitorPrefsRepair';
+const SESS_VS_OPEN = 'javsaiChat.session.visitorSheetOpen';
 const VISITOR_KEY = PREFIX + 'visitorPrefs';
 const STORE_KEYS = ['greeting','welcome','disclaimer','flow','categories','finalLinks','visitorDefaults','realtime','links','hours','rules','faqs','ownerAuthor'];
 const ADMIN_HASH_KEY = PREFIX + 'adminHash';
@@ -1445,12 +1448,47 @@ function loadCfg(){
   let ownerAuthor = readStr('ownerAuthor', DEFAULT_OWNER_AUTHOR); if(!String(ownerAuthor).trim()) ownerAuthor = DEFAULT_OWNER_AUTHOR;
   return { greeting, welcome, disclaimer, flow, categories, finalLinks, visitorDefaults, realtime, links, hours, rules, faqs, ownerAuthor };
 }
-function loadVisitorPrefs(){
-  let p = {};
-  try{ p = JSON.parse(localStorage.getItem(VISITOR_KEY) || '{}') || {}; }catch(e){ p = {}; }
+function sanitizeVisitorPrefs(p){
   const out = { theme:'', fontSize:'' };
-  if(p.theme === 'light' || p.theme === 'dark' || p.theme === 'system') out.theme = p.theme;
-  if(['small','normal','large','xlarge'].indexOf(p.fontSize) >= 0) out.fontSize = p.fontSize;
+  if(p && typeof p === 'object'){
+    if(p.theme === 'light' || p.theme === 'dark' || p.theme === 'system') out.theme = p.theme;
+    if(['small','normal','large','xlarge'].indexOf(p.fontSize) >= 0) out.fontSize = p.fontSize;
+  }
+  return out;
+}
+function loadVisitorPrefs(){
+  let raw = null;
+  try{ raw = localStorage.getItem(VISITOR_KEY); }catch(e){ raw = null; }
+  let p = null;
+  try{ p = JSON.parse(raw || '{}'); }catch(e){ p = null; }
+  const out = sanitizeVisitorPrefs(p);
+  /* Pickle 미니앱은 localStorage에 쓰는 순간 페이지를 다시 불러오는데, 그 첫 로드에서는 아직 저장소 동기화가
+     끝나지 않아 내가 쓰기 직전 값이 읽힐 수 있습니다. 바꿀 때 "쓰기 전 값 → 새 값"을 sessionStorage에도
+     남겨 두고, 로드했을 때 저장소가 아직 쓰기 전 값이면 새 값을 우선 적용합니다.
+     (저장소가 새 값이거나 다른 값으로 바뀌었으면 남겨 둔 기록은 조용히 정리합니다) */
+  try{
+    const rawPend = sessionStorage.getItem(SESS_PREFS);
+    if(rawPend){
+      const pend = JSON.parse(rawPend);
+      if(pend && typeof pend === 'object' && typeof pend.to === 'string'){
+        const toOut = sanitizeVisitorPrefs(JSON.parse(pend.to));
+        const toStr = JSON.stringify(toOut);
+        const fresh = (Date.now() - (Number(pend.t) || 0)) < 120000;
+        if(toStr === JSON.stringify(out) || !fresh || raw !== pend.from){
+          /* 이미 저장소에 반영됐거나, 오래됐거나, 저장소가 다른 값으로 바뀐 경우 → 남긴 기록만 정리 */
+          try{ sessionStorage.removeItem(SESS_PREFS); sessionStorage.removeItem(SESS_PREFS_REPAIR); }catch(e){}
+        } else {
+          /* 저장소가 아직 쓰기 직전 값 그대로 → 이 세션에서 한 번만 다시 써서 맞춥니다(같은 리로드가 반복되지 않게) */
+          if(sessionStorage.getItem(SESS_PREFS_REPAIR) !== '1'){
+            try{ sessionStorage.setItem(SESS_PREFS_REPAIR, '1'); localStorage.setItem(VISITOR_KEY, toStr); }catch(e){}
+          }
+          return toOut;
+        }
+      }else{
+        try{ sessionStorage.removeItem(SESS_PREFS); }catch(e){}
+      }
+    }
+  }catch(e){}
   return out;
 }
 function saveVisitorPrefs(){
@@ -1461,6 +1499,24 @@ function saveVisitorPrefs(){
     localStorage.setItem(VISITOR_KEY, v);
     return true;
   }catch(e){ return false; }
+}
+/* 방문자 설정 시트에서 글씨 크기·화면 모드를 바꿨을 때: 저장 직후 Pickle 미니앱이 페이지를 다시 불러와도
+   바뀐 값과 설정 시트가 그대로 이어지도록, 고른 값을 sessionStorage에 함께 남기고 안내를 띄웁니다.
+   (리로드가 없으면 잠시 뒤 플래그를 정리해 다음 방문 때 다시 뜨지 않게 합니다) */
+function rememberVisitorChoice(msg){
+  try{
+    sessionStorage.setItem(SESS_PREFS, JSON.stringify({ from: localStorage.getItem(VISITOR_KEY), to: JSON.stringify(visitorPrefs), t: Date.now() }));
+    sessionStorage.removeItem(SESS_PREFS_REPAIR);
+    sessionStorage.setItem(SESS_VS_OPEN, '1');
+    sessionStorage.setItem(SESS_FLASH, msg);
+  }catch(e){}
+  toast(msg);
+  setTimeout(()=>{
+    try{
+      if(sessionStorage.getItem(SESS_FLASH) === msg) sessionStorage.removeItem(SESS_FLASH);
+      if(sessionStorage.getItem(SESS_VS_OPEN) === '1') sessionStorage.removeItem(SESS_VS_OPEN);
+    }catch(e){}
+  }, 2000);
 }
 
 function newSessionSid(){ return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
@@ -2756,6 +2812,7 @@ function closeSheet(){
   pendingConfirm = null;
   overlay.hidden = true;
   sheetBody.innerHTML = '';
+  try{ sessionStorage.removeItem(SESS_VS_OPEN); }catch(e){}
 }
 function openConfirm(title, bodyHtml, okLabel, onOk){
   pendingConfirm = onOk;
@@ -3457,13 +3514,13 @@ sheetBody.addEventListener('click', e=>{
   if(okBtn){ const fn = pendingConfirm; pendingConfirm = null; closeSheet(); if(fn) fn(); return; }
   if(e.target.closest('[data-confirm-cancel]')){ pendingConfirm = null; closeSheet(); return; }
   const th = e.target.closest('[data-set-theme]');
-  if(th){ if(visitorPrefs.theme !== th.dataset.setTheme){ visitorPrefs.theme = th.dataset.setTheme; saveVisitorPrefs(); applyVisitorPrefs(); } openVisitorSettings(true); return; }
+  if(th){ if(visitorPrefs.theme !== th.dataset.setTheme){ visitorPrefs.theme = th.dataset.setTheme; rememberVisitorChoice('화면 모드가 저장되었습니다.'); saveVisitorPrefs(); applyVisitorPrefs(); } openVisitorSettings(true); return; }
   const rst = e.target.closest('[data-reset-theme]');
-  if(rst){ if(visitorPrefs.theme !== ''){ visitorPrefs.theme = ''; saveVisitorPrefs(); applyVisitorPrefs(); } openVisitorSettings(true); return; }
+  if(rst){ if(visitorPrefs.theme !== ''){ visitorPrefs.theme = ''; rememberVisitorChoice('화면 모드를 기기 설정으로 되돌렸습니다.'); saveVisitorPrefs(); applyVisitorPrefs(); } openVisitorSettings(true); return; }
   const fnt = e.target.closest('[data-set-font]');
-  if(fnt){ if(visitorPrefs.fontSize !== fnt.dataset.setFont){ visitorPrefs.fontSize = fnt.dataset.setFont; saveVisitorPrefs(); applyVisitorPrefs(); } openVisitorSettings(true); return; }
+  if(fnt){ if(visitorPrefs.fontSize !== fnt.dataset.setFont){ visitorPrefs.fontSize = fnt.dataset.setFont; rememberVisitorChoice('글씨 크기가 저장되었습니다.'); saveVisitorPrefs(); applyVisitorPrefs(); } openVisitorSettings(true); return; }
   const rsf = e.target.closest('[data-reset-font]');
-  if(rsf){ if(visitorPrefs.fontSize !== ''){ visitorPrefs.fontSize = ''; saveVisitorPrefs(); applyVisitorPrefs(); } openVisitorSettings(true); return; }
+  if(rsf){ if(visitorPrefs.fontSize !== ''){ visitorPrefs.fontSize = ''; rememberVisitorChoice('기본 글씨 크기로 되돌렸습니다.'); saveVisitorPrefs(); applyVisitorPrefs(); } openVisitorSettings(true); return; }
 });
 $('sheetClose').addEventListener('click', closeSheet);
 overlay.addEventListener('click', e=>{ if(e.target === overlay) closeSheet(); });
@@ -3697,6 +3754,13 @@ if(!session){ newChat({ silent:true }); }
 try{
   const fl = sessionStorage.getItem(SESS_FLASH);
   if(fl){ sessionStorage.removeItem(SESS_FLASH); setTimeout(()=>toast(fl), 120); }
+}catch(e){}
+/* 글씨 크기·화면 모드를 바꿔 미니앱이 페이지를 다시 불러온 경우, 바뀐 설정 시트를 그대로 이어서 보여 줍니다 */
+try{
+  if(sessionStorage.getItem(SESS_VS_OPEN) === '1' && view === 'chat'){
+    sessionStorage.removeItem(SESS_VS_OPEN);
+    openVisitorSettings(false);
+  }
 }catch(e){}
 if(session && session.pending){
   busy = true; renderFeed(); updateComposer();
