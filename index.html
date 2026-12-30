@@ -303,6 +303,19 @@ html.is-admin #adminScreen{ display:flex; flex-direction:column; flex:none; min-
 html.is-admin .admin-sticky{ position:sticky; top:0; z-index:30; background:var(--bg); box-shadow:0 1px 0 var(--line); }
 html.is-admin .sub-body{ flex:1 0 auto; overflow:visible; touch-action:auto; overscroll-behavior:auto; }
 html.is-admin .admin-foot{ position:sticky; bottom:0; z-index:30; box-shadow:0 -1px 0 var(--line); }
+/* 채팅 화면도 문서(html/body) 네이티브 스크롤을 씁니다.
+   안드로이드 WebView·Pickle 미니앱에서 높이 고정 flex 안의 내부 스크롤(#feed overflow-y:auto)이
+   멈추던 문제를 없애기 위함입니다. 상단 헤더(.chat-top)는 sticky top, 하단 입력창·첨부·탭바(.chat-bottom)는
+   sticky bottom으로 화면에 고정합니다. */
+html.is-chat{
+  height:auto; min-height:100%; overflow-x:hidden; overflow-y:auto; overscroll-behavior:auto;
+}
+html.is-chat body{ height:auto; min-height:100vh; min-height:100dvh; overflow:visible; overscroll-behavior:auto; }
+html.is-chat .app{ height:auto; min-height:100vh; min-height:100dvh; overflow:visible; display:flex; flex-direction:column; }
+html.is-chat #chatScreen{ display:flex; flex-direction:column; flex:none; min-height:100vh; min-height:100dvh; overflow:visible; }
+html.is-chat .chat-top{ position:sticky; top:0; z-index:30; }
+html.is-chat .feed{ flex:1 0 auto; min-height:0; overflow:visible; -webkit-overflow-scrolling:auto; touch-action:auto; overscroll-behavior:auto; padding-bottom:18px; }
+html.is-chat .chat-bottom{ position:sticky; bottom:0; z-index:30; background:var(--bg); }
 .admin-banner{ flex-shrink:0; background:var(--orange-soft); color:var(--orange-deep); font-size:11.5px; line-height:1.45; padding:7px 13px; border-bottom:1px solid var(--orange-border); }
 .admin-banner b{ font-weight:800; }
 .admin-tabs{ flex-shrink:0; display:flex; gap:5px; padding:8px 10px; overflow-x:auto; border-bottom:1px solid var(--line); background:var(--bg); scrollbar-width:none; }
@@ -512,6 +525,9 @@ input:focus, textarea:focus, select:focus{ border-color:var(--orange); box-shado
       </div>
     </header>
     <main class="feed" id="feed" aria-live="polite"></main>
+    <!-- 하단 고정 묶음: 입력창 + 첨부 미리보기 + 탭바 (문서 스크롤에서 sticky bottom으로 화면 아래에 고정) -->
+    <div class="chat-bottom" id="chatBottom">
+    <div class="attach-backdrop" id="attachBackdrop" hidden></div>
     <div class="attach-bar" id="attachPreviews" hidden aria-label="첨부한 파일 미리보기"></div>
     <footer class="composer">
       <div class="attach-wrap">
@@ -565,6 +581,7 @@ input:focus, textarea:focus, select:focus{ border-color:var(--orange); box-shado
         <span>관리자 페이지</span>
       </button>
     </nav>
+    </div><!-- /.chat-bottom -->
   </section>
 
   <!-- ================= LOCK ================= -->
@@ -643,7 +660,6 @@ input:focus, textarea:focus, select:focus{ border-color:var(--orange); box-shado
   <div class="toast" id="toast" role="status"></div>
   <input type="file" id="jsonInput" accept="application/json,.json" hidden>
 </div>
-<div class="attach-backdrop" id="attachBackdrop" hidden></div>
 
 <!-- 정적 링크 풀: 일부 모바일 화면은 HTML에 정적으로 적힌 <a href target="_blank" rel="noopener noreferrer">만 열 수 있어, 근거 링크마다 앵커를 미리 둡니다. 렌더링 때 이 앵커를 말풍선/카드로 옮겨 씁니다. -->
 <div id="staticLinkPool" hidden>
@@ -1699,8 +1715,9 @@ function isAdminUnlocked(){
 function showView(name, opts){
   view = name;
   document.body.dataset.view = name;
-  /* 관리자 화면일 때만 문서(html/body) 네이티브 스크롤 모드로 전환 (채팅·잠금 화면은 기존 고정 레이아웃 유지) */
+  /* 관리자 화면·채팅 화면은 문서(html/body) 네이티브 스크롤 모드, 잠금 화면만 기존 고정 레이아웃 유지 */
   document.documentElement.classList.toggle('is-admin', name === 'admin');
+  document.documentElement.classList.toggle('is-chat', name === 'chat');
   if(name !== 'admin'){ setAdminScroll(0); }
   chatScreen.hidden = name !== 'chat';
   lockScreen.hidden = name !== 'lock';
@@ -1787,19 +1804,41 @@ function openVisitorSettings(keepScroll){
 /* ============================================================
  * 6. 채팅 렌더링
  * ============================================================ */
-function scrollBottom(){
-  requestAnimationFrame(()=>{ try{ feed.scrollTop = feed.scrollHeight; }catch(e){} });
+/* 채팅 화면은 문서(html/body) 네이티브 스크롤을 씁니다 — 스크롤 값도 feed.scrollTop 대신 window/document 기준입니다. */
+function chatScrollTop(){
+  try{ return Math.round(window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0); }catch(e){ return 0; }
 }
-/* 새 AI 답변은 맨 아래가 아니라 말풍선의 맨 윗부분이 화면에 보이도록 스크롤합니다 */
+function chatScrollTo(y, smooth){
+  const v = Math.max(0, Math.round(Number(y) || 0));
+  if(smooth){
+    try{ window.scrollTo({ top: v, behavior: 'smooth' }); return; }catch(e){}
+  }
+  try{ window.scrollTo(0, v); }catch(e){}
+  try{ document.documentElement.scrollTop = v; }catch(e){}
+  try{ document.body.scrollTop = v; }catch(e){}
+}
+function chatDocBottom(){
+  try{ return Math.max(document.documentElement.scrollHeight || 0, document.body.scrollHeight || 0); }catch(e){ return 0; }
+}
+function scrollBottom(){
+  requestAnimationFrame(()=>{ try{ chatScrollTo(chatDocBottom(), false); }catch(e){} });
+}
+/* 새 AI 답변은 맨 아래가 아니라 말풍선의 맨 윗부분이 화면에 보이도록 스크롤합니다.
+   sticky 헤더(.chat-top) 높이만큼 빼서 헤더에 가리지 않게 문서 스크롤 위치를 계산합니다. */
 function scrollToMsgTop(mid){
   requestAnimationFrame(()=>{
     try{
       const el = Array.from(feed.querySelectorAll('.msg')).find(x=>x.dataset.mid === mid);
-      /* 아바타·이름줄까지 통째로 보이도록 메시지 블록의 맨 윗부분으로 스크롤 (bubble의 scroll-margin-top:12px 적용) */
-      const target = el || null;
-      if(target && target.scrollIntoView) target.scrollIntoView({ block:'start', behavior:'smooth' });
-      else feed.scrollTop = feed.scrollHeight;
-    }catch(e){ try{ feed.scrollTop = feed.scrollHeight; }catch(_e){} }
+      if(el){
+        const head = document.querySelector('.chat-top');
+        const headH = head ? head.getBoundingClientRect().height : 0;
+        const cur = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || window.pageYOffset || 0;
+        const y = Math.max(0, el.getBoundingClientRect().top + cur - headH - 10);
+        chatScrollTo(y, true);
+      } else {
+        chatScrollTo(chatDocBottom(), false);
+      }
+    }catch(e){ try{ chatScrollTo(chatDocBottom(), false); }catch(_e){} }
   });
 }
 function isBusy(){ return busy || typing; }
@@ -2123,7 +2162,7 @@ function userNode(m){
 }
 
 function renderFeed(){
-  const keepTop = feed.scrollTop;
+  const keepTop = chatScrollTop();
   returnStaticAnchors();
   feed.innerHTML = '';
   session.messages.forEach(m => feed.appendChild(m.role === 'user' ? userNode(m) : (m.role === 'owner' ? ownerNode(m) : botNode(m))));
@@ -2131,7 +2170,7 @@ function renderFeed(){
   if(view === 'chat'){
     if(focusMsgId){ const fid = focusMsgId; focusMsgId = null; focusConsumed = true; scrollToMsgTop(fid); }
     else { focusConsumed = false; scrollBottom(); }
-  } else feed.scrollTop = keepTop;
+  } else { try{ chatScrollTo(keepTop, false); }catch(e){} }
 }
 
 /* ============================================================
@@ -3730,6 +3769,9 @@ $('jsonInput').addEventListener('change', e=>{
 /* ============================================================
  * 13. 초기화
  * ============================================================ */
+/* 문서(네이티브) 스크롤 전환 이후: 새로고침 때 브라우저가 이전 화면(예: 관리자 화면)의 스크롤 위치를
+   되살리지 않게 하고, 화면별 스크롤(채팅은 맨 아래, 관리자는 저장 후 복원)은 이 스크립트가 직접 정합니다. */
+try{ if('scrollRestoration' in history) history.scrollRestoration = 'manual'; }catch(e){}
 applyVisitorPrefs();
 if(!session){ newChat({ silent:true }); }
 /* 첫 화면은 항상 채팅방(chat)입니다.
