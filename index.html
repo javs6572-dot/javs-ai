@@ -127,6 +127,19 @@ button{ cursor:pointer; }
 .disc{ margin-top:8px; padding-top:6px; border-top:1px dashed var(--disc-line); font-size:calc(var(--fs-small) - .5px); color:var(--disc-fg); line-height:1.45; font-weight:600; }
 .msg.user{ justify-content:flex-end; flex-direction:column; align-items:flex-end; gap:3px; margin-left:auto; max-width:86%; }
 .bubble.user{ background:var(--user-bg); color:var(--user-fg); border:1px solid var(--user-line); border-radius:18px 4px 18px 18px; padding:9px 13px; box-shadow:var(--shadow); }
+
+/* v5: [JAVS] 대표님 끼어들기 말풍선 (AI J봇과 한눈에 구분되는 주황·다크 강조) */
+:root{ --owner-bg:#2B1A10; --owner-fg:#FFF6EF; --owner-line:#FB4E02; --owner-badge-bg:#FB4E02; --owner-badge-fg:#FFFFFF; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --owner-bg:#3B2214; --owner-fg:#FFEBDD; --owner-line:#FF7A33; --owner-badge-bg:#FF7A33; --owner-badge-fg:#1A0E06; } }
+:root[data-theme="dark"]{ --owner-bg:#3B2214; --owner-fg:#FFEBDD; --owner-line:#FF7A33; --owner-badge-bg:#FF7A33; --owner-badge-fg:#1A0E06; }
+.msg.owner{ align-items:flex-start; gap:8px; }
+.owner-mark{ width:30px; height:30px; flex:0 0 30px; margin-top:2px; border-radius:10px; display:grid; place-items:center; background:var(--owner-badge-bg); color:var(--owner-badge-fg); font-size:10.5px; font-weight:900; letter-spacing:-.03em; box-shadow:var(--shadow); overflow:hidden; }
+.owner-head{ display:flex; align-items:center; gap:6px; padding-left:2px; }
+.owner-badge{ display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; background:var(--owner-badge-bg); color:var(--owner-badge-fg); font-size:11px; font-weight:900; letter-spacing:.01em; line-height:1.35; }
+.owner-sub{ font-size:var(--fs-small); font-weight:700; color:var(--muted); }
+.bubble.owner{ background:var(--owner-bg); color:var(--owner-fg); border:1.5px solid var(--owner-line); border-radius:4px 18px 18px 18px; padding:10px 13px; font-size:var(--fs-bubble); line-height:1.58; box-shadow:var(--shadow); overflow-wrap:anywhere; max-width:100%; }
+.bubble.owner .txt{ white-space:pre-wrap; word-break:break-word; }
+.bubble.owner .txt a.inline-link{ color:inherit; text-decoration:underline; text-underline-offset:2px; font-weight:700; word-break:break-all; }
 .user-atts{ display:flex; flex-wrap:wrap; gap:6px; max-width:240px; }
 .user-atts:not(:last-child){ margin-bottom:6px; }
 .user-att-img{ display:block; max-width:200px; max-height:160px; width:auto; height:auto; border-radius:10px; border:1px solid rgba(20,20,20,.25); background:#fff; object-fit:cover; }
@@ -284,6 +297,32 @@ button{ cursor:pointer; }
   color:var(--muted); font-size:12.5px; font-weight:800; white-space:nowrap; letter-spacing:-.02em;
 }
 .atab.active{ background:var(--charcoal); color:#fff; border-color:var(--charcoal); }
+
+.admin-tabs{ gap:4px; padding:8px 8px; -webkit-overflow-scrolling:touch; }
+.atab{ padding:0 8px; font-size:12px; letter-spacing:-.03em; }
+/* 상담 · 개입 탭 */
+.iv-card{ border:1px solid var(--line); border-radius:16px; background:var(--surface); padding:12px 13px; margin-bottom:10px; box-shadow:var(--shadow); }
+.iv-head{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+.iv-no{ font-weight:900; font-size:12.5px; background:var(--charcoal); color:#fff; border-radius:8px; padding:2px 7px; }
+:root[data-theme="dark"] .iv-no{ background:#FB4E02; color:#141414; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .iv-no{ background:#FB4E02; color:#141414; } }
+.iv-time{ font-size:11px; color:var(--muted); font-weight:700; }
+.iv-chip{ font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:999px; background:var(--orange-soft); color:var(--orange-deep); border:1px solid var(--orange-border); }
+.iv-row{ font-size:12px; line-height:1.5; color:var(--ink); margin:4px 0; white-space:pre-wrap; word-break:break-word; }
+.iv-row b{ display:inline-block; min-width:52px; margin-right:4px; color:var(--muted); font-weight:800; font-size:11px; }
+.iv-row.iv-q{ font-weight:700; }
+.iv-replies{ margin:6px 0 2px; padding:7px 9px; border-radius:10px; background:var(--orange-soft); border:1px solid var(--orange-border); font-size:12px; line-height:1.5; }
+.iv-replies .iv-r{ padding:4px 0; border-bottom:1px dashed var(--orange-border); white-space:pre-wrap; word-break:break-word; }
+.iv-replies .iv-r:last-child{ border-bottom:none; }
+.iv-r-head{ font-size:10.5px; font-weight:800; color:var(--orange-deep); margin-bottom:2px; }
+.iv-tools{ margin-top:8px; padding-top:8px; border-top:1px solid var(--line); }
+.iv-check{ display:flex; align-items:center; gap:7px; font-size:12px; font-weight:700; color:var(--ink); margin:6px 0 8px; min-height:32px; }
+.iv-check input{ width:18px; height:18px; accent-color:var(--orange); }
+.iv-send{ width:100%; min-height:44px; border-radius:12px; border:none; background:var(--orange); color:#141414; font-size:13.5px; font-weight:900; }
+.iv-send:disabled{ opacity:.5; }
+.iv-author-row{ display:flex; align-items:center; gap:8px; margin-top:8px; }
+.iv-author-row label{ font-size:12px; font-weight:800; color:var(--muted); white-space:nowrap; }
+.iv-author-row input{ min-height:40px; }
 .admin-foot{
   flex-shrink:0; display:flex; gap:8px; padding:10px 12px calc(10px + env(safe-area-inset-bottom));
   background:var(--surface); border-top:1px solid var(--line);
@@ -557,6 +596,7 @@ input:focus, textarea:focus, select:focus{ border-color:var(--orange); box-shado
       <button type="button" class="atab active" data-tab="tabFlow" role="tab" aria-selected="true">인사말 · 흐름</button>
       <button type="button" class="atab" data-tab="tabCategories" role="tab" aria-selected="false">분류 · 제품</button>
       <button type="button" class="atab" data-tab="tabFaq" role="tab" aria-selected="false">FAQ</button>
+      <button type="button" class="atab" data-tab="tabIntervene" role="tab" aria-selected="false">상담 · 개입</button>
       <button type="button" class="atab" data-tab="tabSettings" role="tab" aria-selected="false">설정</button>
     </nav>
     <main class="sub-body" id="adminBody">
@@ -564,6 +604,7 @@ input:focus, textarea:focus, select:focus{ border-color:var(--orange); box-shado
         <div id="tabFlow" class="tab-panel"></div>
         <div id="tabCategories" class="tab-panel" hidden></div>
         <div id="tabFaq" class="tab-panel" hidden></div>
+        <div id="tabIntervene" class="tab-panel" hidden></div>
         <div id="tabSettings" class="tab-panel" hidden></div>
       </div>
     </main>
@@ -853,11 +894,14 @@ const SESS_KEY = 'javsaiChat.session.v1';
 const SESS_VIEW = 'javsaiChat.session.view';
 const SESS_FLASH = 'javsaiChat.session.flash';
 const VISITOR_KEY = PREFIX + 'visitorPrefs';
-const STORE_KEYS = ['greeting','welcome','disclaimer','flow','categories','finalLinks','visitorDefaults','realtime','links','hours','rules','faqs'];
+const STORE_KEYS = ['greeting','welcome','disclaimer','flow','categories','finalLinks','visitorDefaults','realtime','links','hours','rules','faqs','ownerAuthor'];
 const ADMIN_HASH_KEY = PREFIX + 'adminHash';
 const ADMIN_REMEMBER_KEY = PREFIX + 'adminRemember';
 /* 초기 관리자 비밀번호의 SHA-256 해시 (평문은 코드에 없음) */
 const DEFAULT_ADMIN_HASH = '58e214412e05943ffea3dc1487eab683e4bb280566d3a7ddb92ea0076668fe86';
+/* v5: [JAVS] 끼어들기 — 작성자 기본 이름(관리자 화면에서 바꿀 수 있음)과 폴링 간격 */
+const DEFAULT_OWNER_AUTHOR = 'JAVS';
+const OWNER_POLL_INTERVAL = 9000;
 
 const DEFAULT_LINKS = {
   martUrl: 'https://naver.me/FHOjfZOn',
@@ -1355,7 +1399,8 @@ function buildDefaultCfg(){
     links: clone(DEFAULT_LINKS),
     hours: clone(DEFAULT_HOURS),
     rules: clone(DEFAULT_RULES),
-    faqs: clone(DEFAULT_FAQS)
+    faqs: clone(DEFAULT_FAQS),
+    ownerAuthor: DEFAULT_OWNER_AUTHOR
   };
 }
 function loadCfg(){
@@ -1380,7 +1425,8 @@ function loadCfg(){
   let hours = readJSON('hours', DEFAULT_HOURS); if(!Array.isArray(hours)) hours = clone(DEFAULT_HOURS);
   const rules = Object.assign(clone(DEFAULT_RULES), readJSON('rules', DEFAULT_RULES));
   let faqs = readJSON('faqs', DEFAULT_FAQS); if(!Array.isArray(faqs)) faqs = clone(DEFAULT_FAQS);
-  return { greeting, welcome, disclaimer, flow, categories, finalLinks, visitorDefaults, realtime, links, hours, rules, faqs };
+  let ownerAuthor = readStr('ownerAuthor', DEFAULT_OWNER_AUTHOR); if(!String(ownerAuthor).trim()) ownerAuthor = DEFAULT_OWNER_AUTHOR;
+  return { greeting, welcome, disclaimer, flow, categories, finalLinks, visitorDefaults, realtime, links, hours, rules, faqs, ownerAuthor };
 }
 function loadVisitorPrefs(){
   let p = {};
@@ -1392,8 +1438,9 @@ function loadVisitorPrefs(){
 }
 function saveVisitorPrefs(){ try{ localStorage.setItem(VISITOR_KEY, JSON.stringify(visitorPrefs)); }catch(e){} }
 
+function newSessionSid(){ return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
 function blankSession(){
-  return { messages: [], step:'cat', catId:'', pickIds: [], productIds: [], productNames: [], source:'', downstream:'', inquiryCount:0, qaHistory: [], sheetRowNo: 0, pending:null };
+  return { messages: [], step:'cat', catId:'', pickIds: [], productIds: [], productNames: [], source:'', downstream:'', inquiryCount:0, qaHistory: [], sheetRowNo: 0, pending:null, sid: newSessionSid(), ownerReplyIds: [] };
 }
 function loadSession(){
   let s = null;
@@ -1407,6 +1454,8 @@ function loadSession(){
   if(typeof s.inquiryCount !== 'number') s.inquiryCount = 0;
   if(!Array.isArray(s.qaHistory)) s.qaHistory = [];
   if(typeof s.sheetRowNo !== 'number') s.sheetRowNo = 0;
+  if(typeof s.sid !== 'string' || !s.sid) s.sid = newSessionSid();
+  if(!Array.isArray(s.ownerReplyIds)) s.ownerReplyIds = [];
   return s;
 }
 function saveSession(){ try{ sessionStorage.setItem(SESS_KEY, JSON.stringify(session)); }catch(e){} }
@@ -1557,6 +1606,7 @@ function showView(name){
     $('lockInput').type = 'password';
     setTimeout(()=>{ try{ $('lockInput').focus(); }catch(e){} }, 60);
   }
+  if(name === 'chat'){ ensureOwnerPoll(); } else { stopOwnerPoll(); }
   saveViewState();
 }
 function updateTabbar(){
@@ -1861,6 +1911,32 @@ function botNode(m){
   return wrap;
 }
 
+function ownerNode(m){
+  const wrap = document.createElement('div');
+  wrap.className = 'msg owner';
+  wrap.dataset.mid = m.id || '';
+  const author = String(m.author || ownerAuthorName());
+  const mark = document.createElement('div');
+  mark.className = 'owner-mark'; mark.setAttribute('aria-hidden', 'true'); mark.textContent = author.slice(0, 4);
+  const col = document.createElement('div'); col.className = 'col';
+  const head = document.createElement('div'); head.className = 'owner-head';
+  const badge = document.createElement('span'); badge.className = 'owner-badge'; badge.textContent = author;
+  const sub = document.createElement('span'); sub.className = 'owner-sub'; sub.textContent = '직접 답변';
+  head.append(badge, sub);
+  const bub = document.createElement('div'); bub.className = 'bubble owner';
+  const txt = document.createElement('div'); txt.className = 'txt';
+  if(/https?:\/\//.test(m.text || '')) appendLinkifiedText(txt, m.text || '');
+  else txt.textContent = m.text || '';
+  bub.appendChild(txt);
+  col.append(head, bub);
+  const tm = document.createElement('div'); tm.className = 'meta-row';
+  const t = document.createElement('span'); t.className = 'time';
+  t.textContent = m.timeText || fmtTime(m.time);
+  tm.appendChild(t); col.appendChild(tm);
+  wrap.append(mark, col);
+  return wrap;
+}
+
 function attBadge(a){
   const b = document.createElement('div'); b.className='user-att-badge';
   const ic = document.createElement('span'); ic.setAttribute('aria-hidden','true'); ic.textContent = (a.kind === 'video' ? '🎬' : '📎');
@@ -1897,7 +1973,7 @@ function renderFeed(){
   const keepTop = feed.scrollTop;
   returnStaticAnchors();
   feed.innerHTML = '';
-  session.messages.forEach(m => feed.appendChild(m.role === 'user' ? userNode(m) : botNode(m)));
+  session.messages.forEach(m => feed.appendChild(m.role === 'user' ? userNode(m) : (m.role === 'owner' ? ownerNode(m) : botNode(m))));
   if(typing) feed.appendChild(botNode({ typing:true, time:Date.now() }));
   if(view === 'chat'){
     if(focusMsgId){ const fid = focusMsgId; focusMsgId = null; focusConsumed = true; scrollToMsgTop(fid); }
@@ -1939,6 +2015,7 @@ function clearPendingAnswer(){
 function newChat(opts){
   opts = opts || {};
   clearPendingAnswer();
+  stopOwnerPoll();
   session = blankSession();
   const f = cfg.flow;
   addBot(cfg.greeting + (cfg.welcome ? '\n\n' + cfg.welcome : ''), { kind:'welcome' });
@@ -2268,6 +2345,7 @@ function buildRealtimePayload(text){
     question: String(text || ''),
     history: (session.qaHistory || []).map(t => ({ q: t.q, a: t.a })),
     row_no: (session.sheetRowNo && session.sheetRowNo > 0) ? session.sheetRowNo : 0,
+    session_id: session.sid || '',
     faq_refs: pickFaqRefs(text, 5)
   };
 }
@@ -2343,6 +2421,72 @@ function stripTrailingDisclaimer(answer){
   return { text: t, found: found };
 }
 
+/* ---------- v5: [JAVS] 대표님 끼어들기 실시간 폴링 (대화 진행 중에만 9초 간격 · 끝/백그라운드면 중지) ---------- */
+let ownerPollTimer = null;
+let ownerPollBusy = false;
+function ownerAuthorName(){
+  const a = String(cfg && cfg.ownerAuthor != null ? cfg.ownerAuthor : '').trim();
+  return a || DEFAULT_OWNER_AUTHOR;
+}
+function isOwnerPollActive(){
+  if(view !== 'chat') return false;
+  try{ if(document.visibilityState === 'hidden') return false; }catch(e){}
+  if(busy || typing) return false;
+  if(!session || !session.sheetRowNo || session.sheetRowNo <= 0) return false;
+  if(!isRealtimeEnabled()) return false;
+  return ['q6','q7','q8'].indexOf(session.step) >= 0;
+}
+function stopOwnerPoll(){ if(ownerPollTimer){ clearTimeout(ownerPollTimer); ownerPollTimer = null; } }
+function ensureOwnerPoll(){
+  stopOwnerPoll();
+  if(!isOwnerPollActive()) return;
+  ownerPollTimer = setTimeout(ownerPollOnce, OWNER_POLL_INTERVAL);
+}
+function addOwnerMsg(text, author, timeText, rid){
+  const m = { id: 'o_' + (rid || uid()), role:'owner', author: String(author || DEFAULT_OWNER_AUTHOR), time: Date.now(), timeText: String(timeText || ''), text: String(text || ''), kind:'owner' };
+  session.messages.push(m);
+  return m;
+}
+function applyOwnerReplies(replies){
+  if(!session) return 0;
+  const known = {};
+  (session.ownerReplyIds || []).forEach(x=>{ known[String(x)] = true; });
+  let added = 0;
+  (replies || []).forEach(r=>{
+    if(!r || !r.id || known[String(r.id)]) return;
+    known[String(r.id)] = true;
+    session.ownerReplyIds = (session.ownerReplyIds || []).concat([String(r.id)]);
+    addOwnerMsg(r.text, r.author || ownerAuthorName(), r.time || '', String(r.id));
+    added++;
+  });
+  if(added > 0){
+    saveSession();
+    if(view === 'chat'){ renderFeed(); scrollBottom(); }
+    toast(ownerAuthorName() + ' 님이 답변을 남겼습니다');
+  }
+  return added;
+}
+async function ownerPollOnce(){
+  ownerPollTimer = null;
+  if(!isOwnerPollActive()) return;
+  if(ownerPollBusy){ ensureOwnerPoll(); return; }
+  const url = String((cfg.realtime && cfg.realtime.url) || '').trim();
+  if(!url) return;
+  ownerPollBusy = true;
+  try{
+    const res = await fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'poll_owner_replies', session_id: session.sid || '', no: session.sheetRowNo || 0 })
+    });
+    if(res && res.ok){
+      const data = await res.json();
+      if(data && data.ok && Array.isArray(data.replies) && data.replies.length) applyOwnerReplies(data.replies);
+    }
+  }catch(e){ /* 조용히 무시: 다음 주기에 다시 확인 */ }
+  finally{ ownerPollBusy = false; }
+  ensureOwnerPoll();
+}
+
 function finishAnswer(n, text, live, failed){
   const f = cfg.flow;
   let msgText = '', disc = true, refs = [], src = 'local', histAnswer = '';
@@ -2375,6 +2519,7 @@ function finishAnswer(n, text, live, failed){
   session.pending = null;
   busy = false;
   saveSession();
+  ensureOwnerPoll();
   /* 새 AI 답변은 말풍선 맨 윗줄부터 보이도록 그 말풍선 위로 스크롤합니다 */
   focusMsgId = answerMsg.id;
   renderFeed();
@@ -2385,6 +2530,7 @@ function scheduleAnswer(n, text){
   if(answerTimer){ clearTimeout(answerTimer); answerTimer = null; }
   const token = ++answerToken;
   busy = true; typing = false;
+  stopOwnerPoll();
   answerTimer = setTimeout(()=>{
     if(token !== answerToken) return;
     typing = true; renderFeed(); scrollBottom();
@@ -2621,13 +2767,22 @@ async function changePassword(){
   const newHash = await sha256Hex(n1.value);
   try{ localStorage.setItem(ADMIN_HASH_KEY, newHash); localStorage.removeItem(ADMIN_REMEMBER_KEY); localStorage.setItem(PREFIX+'savedAt', new Date().toISOString()); lastSavedAt = new Date().toISOString(); }catch(e){}
   cur.value=''; n1.value=''; n2.value='';
-  toast('관리자 비밀번호를 변경했습니다 (해시로만 저장)');
+  let syncMsg = '';
+  const rtUrl = String((cfg.realtime && cfg.realtime.url) || '').trim();
+  if(isRealtimeEnabled() && rtUrl){
+    try{
+      const sres = await fetch(rtUrl, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ action:'change_admin_hash', old_hash: curHash, new_hash: newHash }) });
+      const sdata = await sres.json();
+      syncMsg = (sdata && sdata.ok) ? ' · 서버 해시도 변경됨' : ' · 서버 해시 변경 실패(설정 안내 참고)';
+    }catch(e){ syncMsg = ' · 서버 해시 변경 실패(오프라인 · 설정 안내 참고)'; }
+  }
+  toast('관리자 비밀번호를 변경했습니다 (해시로만 저장)' + syncMsg);
 }
 
 /* ============================================================
  * 11. 관리자 페이지 렌더링
  * ============================================================ */
-const ADMIN_TABS = ['tabFlow','tabCategories','tabFaq','tabSettings'];
+const ADMIN_TABS = ['tabFlow','tabCategories','tabFaq','tabIntervene','tabSettings'];
 function renderAdmin(){
   document.querySelectorAll('.atab').forEach(b=>{
     const on = b.dataset.tab === activeAdminTab;
@@ -2642,6 +2797,7 @@ function renderActivePanel(){
   if(activeAdminTab === 'tabFlow') renderTabFlow();
   else if(activeAdminTab === 'tabCategories') renderTabCategories();
   else if(activeAdminTab === 'tabFaq') renderTabFaq();
+  else if(activeAdminTab === 'tabIntervene') renderTabIntervene();
   else renderTabSettings();
   autosizeAdminTextareas();
   adminBody.scrollTop = st;
@@ -2818,7 +2974,141 @@ function renderTabFaq(){
   autosizeAdminTextareas();
 }
 
-/* ---------- 탭 4: 설정 ---------- */
+/* ---------- 탭 4: 상담 · 개입 (JAVS 끼어들기 말풍선) ---------- */
+let ivState = { loading:false, loaded:false, error:'', sessions:[], at:0, posting:0 };
+let ivDrafts = {};   /* no -> { text, saveToFaq } */
+
+function renderTabIntervene(){
+  const author = ownerAuthorName();
+  const list = (ivState.sessions || []).map(s=>{
+    const draft = ivDrafts[s.no] || {};
+    const faqChecked = draft.saveToFaq !== false;
+    const replies = (s.owner_replies || []).map(r=>`<div class="iv-r"><div class="iv-r-head">${esc(r.author || author)} · ${esc(r.time || '')}</div>${esc(r.text || '')}</div>`).join('');
+    const posting = ivState.posting === s.no;
+    return `<div class="iv-card" data-iv-no="${s.no}">
+      <div class="iv-head">
+        <span class="iv-no">NO ${s.no}</span>
+        <span class="iv-time">${esc(s.time || '')}</span>
+        ${s.product ? `<span class="iv-chip">${esc(s.product)}</span>` : ''}
+        ${s.db_save ? `<span class="iv-time">· ${esc(s.db_save)}</span>` : ''}
+      </div>
+      <div class="iv-row iv-q"><b>문의</b>${esc((s.question || '').slice(0, 300))}</div>
+      <div class="iv-row"><b>AI 답변</b>${esc((s.answer || '').slice(0, 240))}</div>
+      ${s.extra_answer ? `<div class="iv-row"><b>추가답변</b>${esc(s.extra_answer)}</div>` : ''}
+      ${replies ? `<div class="iv-replies">${replies}</div>` : ''}
+      <div class="iv-tools">
+        <textarea data-iv-text="${s.no}" rows="3" data-autosize="1" placeholder="방문자에게 보낼 ${esc(author)} 답변을 적어 주세요">${esc(draft.text || '')}</textarea>
+        <label class="iv-check"><input type="checkbox" data-iv-faq="${s.no}" ${faqChecked ? 'checked' : ''}> FQA에도 추가 (다음 질문부터 Gemini 자동 참고)</label>
+        <button type="button" class="iv-send" data-act="iv-send" data-no="${s.no}" data-sid="${esc(s.session_id || '')}" ${posting ? 'disabled' : ''}>${posting ? '보내는 중…' : esc(author) + ' 말풍선 보내기'}</button>
+      </div>
+    </div>`;
+  }).join('');
+  const statusText = ivState.error ? ivState.error : (ivState.loading ? '불러오는 중…' : (ivState.at ? fmtDateTime(new Date(ivState.at).toISOString()) + ' 기준 최근 상담 ' + ivState.sessions.length + '건' : '상담 목록을 불러오는 중입니다…'));
+  $('tabIntervene').innerHTML = `
+  <div class="card">
+    <h3>진행 중인 상담에 끼어들기 <span class="live">${ivState.error ? '오류' : (ivState.loading ? '불러오는 중' : '실시간 서버 v5')}</span></h3>
+    <p class="hint" style="margin:0 0 6px">최근 상담에 <b>${esc(author)}</b> 이름의 강조 말풍선을 방문자 채팅에 띄웁니다. 방문자 화면은 대화 진행 중 9초 간격으로 새 메시지를 확인합니다. 보낸 내용은 시트 J열(추가답변)에 저장되고, <b>FQA에도 추가</b>를 체크하면 시트 <b>FQA후보</b>에 들어가 다음 질문부터 Gemini가 최우선 참고합니다.</p>
+    <div class="iv-author-row">
+      <label for="ivAuthor">작성자 이름</label>
+      <input id="ivAuthor" type="text" data-owner-author="1" value="${esc(author)}" maxlength="20" autocomplete="off">
+    </div>
+    <div class="btn-row">
+      <button type="button" class="sub-btn orange" data-act="iv-refresh">새로고침</button>
+    </div>
+    <p class="hint" id="ivStatus">${esc(statusText)}</p>
+  </div>
+  ${ivState.loading && !ivState.sessions.length ? '<div class="card"><p class="hint" style="margin:0">불러오는 중…</p></div>' : ''}
+  ${ivState.loaded && !ivState.loading && !ivState.sessions.length ? '<div class="card"><p class="hint" style="margin:0">최근 상담이 없습니다.</p></div>' : ''}
+  ${list}`;
+  autosizeAdminTextareas();
+  if(!ivState.loading && (!ivState.loaded || (Date.now() - ivState.at > 60000))){ setTimeout(()=>{ if(view === 'admin' && activeAdminTab === 'tabIntervene' && !ivState.loading) loadInterveneSessions(); }, 0); }
+}
+
+async function loadInterveneSessions(){
+  const url = String((cfg.realtime && cfg.realtime.url) || '').trim();
+  if(!url){ ivState.error = '실시간 서버 URL이 설정되어 있지 않습니다.'; ivState.loaded = true; ivState.loading = false; renderInterveneNow(); return; }
+  ivState.loading = true; ivState.error = '';
+  renderInterveneNow();
+  let ctrl = null, timer = null;
+  try{
+    if(typeof AbortController === 'function'){ ctrl = new AbortController(); timer = setTimeout(()=>{ try{ ctrl.abort(); }catch(e){} }, 20000); }
+    const res = await fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'list_recent_sessions', admin_hash: getAdminHash() }),
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    if(!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : ''));
+    const data = await res.json();
+    if(!data || !data.ok){
+      if(data && data.error === 'admin_auth_failed') ivState.error = '서버 관리자 인증 실패: Apps Script 속성 ADMIN_PW_HASH와 이 기기의 비밀번호 해시가 다릅니다. (설정 탭의 비밀번호 안내 참고)';
+      else ivState.error = '상담 목록을 불러오지 못했습니다: ' + ((data && data.error) || '알 수 없음');
+      ivState.sessions = [];
+    } else {
+      ivState.sessions = Array.isArray(data.sessions) ? data.sessions : [];
+      ivState.error = '';
+    }
+  }catch(e){ ivState.error = '서버에 닿지 못했습니다. (네트워크 확인)'; }
+  finally{ if(timer) clearTimeout(timer); ivState.loading = false; ivState.loaded = true; ivState.at = Date.now(); }
+  renderInterveneNow();
+}
+function renderInterveneNow(){
+  if(view !== 'admin' || activeAdminTab !== 'tabIntervene') return;
+  const st = adminBody.scrollTop;
+  renderTabIntervene();
+  adminBody.scrollTop = st;
+}
+function addLocalFaqFromOwnerReply(no, text){
+  const s = (ivState.sessions || []).find(x=>x.no === no) || {};
+  const prodName = String(s.product || '').split(',')[0].trim();
+  let pid = 'common';
+  if(prodName && prodName !== '미작성'){
+    const hit = allProducts().find(p=>norm(p.name) === norm(prodName) || norm(prodName).includes(norm(p.name)) || norm(p.name).includes(norm(prodName)));
+    if(hit) pid = hit.id;
+  }
+  const qText = String(s.question || '').replace(/^\s*문의\s*\d+\s*:\s*/gm, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) || ('상담 NO ' + no);
+  const stop = {'있나요':1,'있습니까':1,'어떻게':1,'문의':1,'그리고':1,'제가':1,'하는':1,'합니다':1,'입니다':1,'인가요':1,'않습니다':1,'있어요':1};
+  const kws = Array.from(new Set((qText.match(/[0-9A-Za-z가-힣]{2,}/g) || []).filter(w=>w.length >= 2 && !stop[w]))).slice(0, 8);
+  const id = 'faq_iv_' + no;
+  const item = { id: id, product: pid, keywords: kws, question: qText, answer: text, refs: [] };
+  const cur = (cfg.faqs || []).find(f=>f.id === id);
+  if(cur) Object.assign(cur, item); else cfg.faqs.push(item);
+  persist('faqs');
+}
+async function sendOwnerReply(no, sid){
+  const noNum = Number(no) || 0;
+  const draft = ivDrafts[no] || {};
+  const text = String(draft.text || '').trim();
+  if(!noNum){ toast('대상 상담 번호가 없습니다'); return; }
+  if(!text){ toast('끼어들기 답변을 입력해 주세요.'); return; }
+  const url = String((cfg.realtime && cfg.realtime.url) || '').trim();
+  if(!url){ toast('실시간 서버 URL이 없습니다.'); return; }
+  if(ivState.posting) return;
+  const saveToFaq = draft.saveToFaq !== false;
+  const author = ownerAuthorName();
+  ivState.posting = noNum;
+  renderInterveneNow();
+  try{
+    const res = await fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'post_owner_reply', admin_hash: getAdminHash(), no: noNum, session_id: sid || '', text: text, save_to_faq: saveToFaq, author: author })
+    });
+    const data = await res.json();
+    if(!data || !data.ok){
+      let msg = '전송 실패: ' + ((data && data.error) || '알 수 없음');
+      if(data && data.error === 'admin_auth_failed') msg = '서버 관리자 인증 실패 (ADMIN_PW_HASH 불일치)';
+      toast(msg);
+      return;
+    }
+    ivDrafts[no] = { text:'', saveToFaq: saveToFaq };
+    if(saveToFaq) addLocalFaqFromOwnerReply(noNum, text);
+    toast(author + ' 말풍선을 보냈습니다');
+    ivState.loaded = false;
+    await loadInterveneSessions();
+  }catch(e){ toast('서버에 닿지 못했습니다.'); }
+  finally{ ivState.posting = 0; renderInterveneNow(); }
+}
+
+/* ---------- 탭 5: 설정 ---------- */
 function renderTabSettings(){
   const savedCount = STORE_KEYS.filter(k=>{ try{ return localStorage.getItem(PREFIX+k) != null; }catch(e){ return false; } }).length;
   const changedPw = (()=>{ try{ return !!localStorage.getItem(ADMIN_HASH_KEY) && localStorage.getItem(ADMIN_HASH_KEY) !== DEFAULT_ADMIN_HASH; }catch(e){ return false; } })();
@@ -2914,7 +3204,7 @@ function renderTabSettings(){
       <button type="button" class="sub-btn orange" data-act="change-pw">비밀번호 변경</button>
       <button type="button" class="sub-btn" id="btnLockAdmin2">잠그기(로그아웃)</button>
     </div>
-    <p class="hint">실제 공개 웹 배포 시에는 서버(Apps Script)에서 해시 검증하도록 연결됩니다.</p>
+    <p class="hint">실시간 서버(Apps Script)의 관리자 인증은 스크립트 속성 <b>ADMIN_PW_HASH</b>(초기값 = 이 앱의 초기 해시)와 비교합니다. 여기서 비밀번호를 바꾸면 이 기기 저장값이 먼저 바뀌고, 실시간 서버가 연결돼 있으면 서버 해시도 새 해시로 함께 바꿉니다. 서버에 닿지 못해 바꾸지 못했다면 상담 · 개입 탭에서 인증 실패가 나므로 Apps Script 스크립트 속성 ADMIN_PW_HASH를 새 해시로 직접 고쳐 주세요.</p>
   </div>
   <div class="card">
     <h3>JSON 내보내기 · 불러오기</h3>
@@ -3006,7 +3296,7 @@ function exportConfig(){
     app: 'J봇', version: 3, exportedAt: new Date().toISOString(),
     greeting: cfg.greeting, welcome: cfg.welcome, disclaimer: cfg.disclaimer,
     flow: cfg.flow, categories: cfg.categories, finalLinks: cfg.finalLinks,
-    visitorDefaults: cfg.visitorDefaults, realtime: cfg.realtime, links: cfg.links, hours: cfg.hours, rules: cfg.rules, faqs: cfg.faqs
+    visitorDefaults: cfg.visitorDefaults, realtime: cfg.realtime, links: cfg.links, hours: cfg.hours, rules: cfg.rules, faqs: cfg.faqs, ownerAuthor: ownerAuthorName()
   };
   try{
     const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json;charset=utf-8' });
@@ -3050,6 +3340,7 @@ function applyImportedConfig(obj){
   if(Array.isArray(obj.hours)) out.hours = obj.hours;
   if(obj.rules && typeof obj.rules === 'object') out.rules = Object.assign(clone(DEFAULT_RULES), obj.rules);
   if(Array.isArray(obj.faqs)) out.faqs = obj.faqs;
+  if(typeof obj.ownerAuthor === 'string' && obj.ownerAuthor.trim()) out.ownerAuthor = obj.ownerAuthor.trim();
   cfg = out;
   STORE_KEYS.forEach(k=>persist(k));
   applyVisitorPrefs();
@@ -3179,10 +3470,14 @@ adminBody.addEventListener('input', e=>{
     const faqEl = el.closest('.faq-item');
     if(faqEl) updateFaqField(faqEl, el.dataset.ff, el.value);
   }
+  if(el.matches('[data-iv-text]')){ const no = el.dataset.ivText; ivDrafts[no] = ivDrafts[no] || {}; ivDrafts[no].text = el.value; return; }
+  if(el.matches('[data-owner-author]')){ cfg.ownerAuthor = el.value; return; }
   if(el.matches('textarea[data-autosize]')) autosizeAdminTextareas();
 });
 adminBody.addEventListener('change', e=>{
   const el = e.target;
+  if(el.matches('[data-iv-faq]')){ const no = el.dataset.ivFaq; ivDrafts[no] = ivDrafts[no] || {}; ivDrafts[no].saveToFaq = el.checked; return; }
+  if(el.matches('[data-owner-author]')){ cfg.ownerAuthor = String(el.value || '').trim() || DEFAULT_OWNER_AUTHOR; persist('ownerAuthor'); toast('작성자 이름: ' + ownerAuthorName()); return; }
   if(el.matches('[data-rule]')){ cfg.rules[el.dataset.rule] = el.checked; persist('rules'); return; }
   if(el.id === 'rtEnabled'){
     if(!cfg.realtime) cfg.realtime = clone(DEFAULT_REALTIME);
@@ -3228,6 +3523,8 @@ adminBody.addEventListener('click', e=>{
   if(act === 'export-json'){ exportConfig(); return; }
   if(act === 'import-json'){ const inp = $('jsonInput'); if(inp) inp.click(); return; }
   if(act === 'rt-ping'){ pingRealtime(); return; }
+  if(act === 'iv-refresh'){ loadInterveneSessions(); return; }
+  if(act === 'iv-send'){ sendOwnerReply(btn.dataset.no, btn.dataset.sid); return; }
 
   /* 분류 카드 안 동작 */
   const catCard = btn.closest('[data-cid]');
@@ -3338,6 +3635,11 @@ if(session && session.pending){
   busy = true; renderFeed(); updateComposer();
   scheduleAnswer(session.pending.n, session.pending.text);
 }
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState === 'visible'){ if(view === 'chat') ensureOwnerPoll(); }
+  else stopOwnerPoll();
+});
+ensureOwnerPoll();
 
 /* 테스트용 훅 (읽기 전용 상태 확인) */
 window.__javsChatDraft = {
@@ -3352,12 +3654,17 @@ window.__javsChatDraft = {
     visitorPrefs: clone(visitorPrefs),
     realtime: { enabled: isRealtimeEnabled(), url: String((cfg.realtime && cfg.realtime.url) || '') },
     sheetRowNo: session.sheetRowNo || 0,
+    sid: session.sid || '',
+    ownerReplies: (session.ownerReplyIds || []).length,
+    ownerPolling: !!ownerPollTimer,
+    ownerAuthor: ownerAuthorName(),
     qaHistory: (session.qaHistory || []).length,
     counts: { categories: (cfg.categories || []).length, products: allProducts().length, faqs: (cfg.faqs || []).length }
   }),
   lastRealtime: ()=> clone(lastRealtimeInfo),
   stripDisclaimerTest: (txt)=> stripTrailingDisclaimer(txt),
   hasPlaintextPw: ()=> false,
+  ownerTest: { apply: (r)=> applyOwnerReplies(r), active: ()=> isOwnerPollActive(), pollNow: ()=> ownerPollOnce() },
   attachments: ()=> pendingAttachments.map(a=>({ name:a.name, kind:a.kind, size:a.size })),
   poolInfo: ()=>({ total: staticPoolEl ? staticPoolEl.querySelectorAll('a[data-ref-url]').length : 0, inFeed: feed.querySelectorAll('a[data-ref-url]').length })
 };
