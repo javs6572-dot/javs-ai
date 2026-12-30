@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JAVS 홈페이지로 이동</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FB4E02">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=5">
+<meta http-equiv="refresh" content="0;url=http://www.javs.co.kr/">
+<style>
+  :root { color-scheme: light dark; --bg:#141414; --card:#1f1f1f; --fg:#f5f5f5; --sub:#b9b3ab; --accent:#FB4E02; --accent-fg:#111; --line:#3a3a3a; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f6f3ee; --card:#ffffff; --fg:#141414; --sub:#5b554d; --line:#e2dbd0; } }
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; background:var(--bg); color:var(--fg);
+    font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif; }
+  main { max-width:520px; margin:0 auto; padding:48px 20px calc(48px + env(safe-area-inset-bottom)); text-align:center; }
+  .badge { width:64px; height:64px; border-radius:16px; margin:0 auto 14px; display:block; }
+  h1 { font-size:22px; margin:0 0 10px; letter-spacing:-.02em; }
+  p { font-size:15px; line-height:1.6; color:var(--sub); margin:0 0 12px; }
+  .btn { display:block; margin:22px 0 12px; padding:16px 18px; border-radius:14px; background:var(--accent);
+    color:var(--accent-fg); font-size:17px; font-weight:800; text-decoration:none; }
+  .btn:active { opacity:.85; }
+  .alt a { color:var(--fg); text-decoration:underline; text-underline-offset:3px; }
+  .note { margin-top:24px; padding:12px 14px; border:1px solid var(--line); border-radius:12px;
+    font-size:13px; color:var(--sub); text-align:left; }
+</style>
+</head>
+<body>
+<main>
+  <img class="badge" src="icon-192.png?v=5" alt="JAVS">
+  <h1>JAVS 홈페이지로 이동합니다</h1>
+  <p>잠시 후 <b>www.javs.co.kr</b> (지능일렉콤 JAVS 홈페이지)로 자동으로 이동합니다.</p>
+  <a class="btn" id="goHome" href="http://www.javs.co.kr/">JAVS 홈페이지 열기</a>
+  <p class="alt">자동으로 이동하지 않으면 위 버튼을 눌러 주세요.<br>
+    <a id="goAlt" href="http://www.jineung.co.kr/">jineung.co.kr 주소로 열기</a></p>
+  <p class="note">JAVS 홈페이지(javs.co.kr · jineung.co.kr)는 현재 HTTPS를 지원하지 않아 http 주소로 연결됩니다.
+    브라우저 주소창에 “주의 요함”이 표시될 수 있지만 JAVS 공식 홈페이지로 정상 연결됩니다.</p>
+</main>
+<script>location.replace('http://www.javs.co.kr/');</script>
+</body>
+</html>
