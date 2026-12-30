@@ -62,9 +62,7 @@
   --shadow:0 1px 2px rgba(0,0,0,.35);
   color-scheme:dark;
 }
-html[data-font="small"]{ --fs-bubble:13.5px; --fs-small:10.5px; --fs-chip:12px; --fs-input:14.5px; --fs-ph:12.5px; --fs-btn:12.5px; --fs-row:13.5px; --fs-tab:9.5px; }
-html[data-font="large"]{ --fs-bubble:17.5px; --fs-small:13px; --fs-chip:15px; --fs-input:18px; --fs-ph:16px; --fs-btn:15.5px; --fs-row:16px; --fs-tab:11.5px; }
-html[data-font="xlarge"]{ --fs-bubble:20px; --fs-small:14px; --fs-chip:17px; --fs-input:20px; --fs-ph:18px; --fs-btn:17.5px; --fs-row:18px; --fs-tab:12.5px; }
+/* 글씨 크기 조정 메뉴 삭제: 예전 data-font(small/large/xlarge) 분기는 두지 않고 항상 보통(normal, 15px) 크기로 고정합니다 */
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 [hidden]{ display:none !important; }
 html,body{ margin:0; padding:0; height:100%; overflow:hidden; overscroll-behavior:none; }
@@ -294,7 +292,7 @@ button{ cursor:pointer; }
    안드로이드 WebView·Pickle 미니앱에서 높이 고정 flex 안의 내부 터치 스크롤이 막히던 문제를 없애기 위함입니다. */
 html.is-admin{
   height:auto; min-height:100%; overflow-x:hidden; overflow-y:auto; overscroll-behavior:auto;
-  /* 관리자 UI는 방문자 글씨 크기(data-font)와 무관하게 항상 기본 크기 */
+  /* 관리자 UI는 항상 기본(보통) 글씨 크기 */
   --fs-bubble:15px; --fs-small:11.5px; --fs-chip:13px; --fs-input:16px; --fs-ph:14px; --fs-btn:13.5px; --fs-row:14.5px; --fs-tab:10.5px;
 }
 html.is-admin body{ height:auto; min-height:100vh; min-height:100dvh; overflow:visible; overscroll-behavior:auto; }
@@ -427,15 +425,10 @@ input:focus, textarea:focus, select:focus{ border-color:var(--orange); box-shado
 .seg{ display:flex; background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:3px; gap:3px; }
 .seg button{ flex:1; min-width:0; min-height:44px; border:none; border-radius:9px; background:transparent; font-size:var(--fs-btn); font-weight:800; color:var(--muted); padding:0 4px; white-space:nowrap; }
 .seg button.on{ background:var(--surface); color:var(--ink); box-shadow:var(--shadow); }
-.seg.seg-4 button{ padding:0 2px; letter-spacing:-.03em; }
 
 /* Visitor settings sheet */
 .vs-sec{ padding:8px 0 14px; border-bottom:1px solid var(--line); }
 .vs-sec:last-of-type{ border-bottom:none; }
-.vs-preview{ margin-top:10px; background:var(--bg); border:1px dashed var(--line); border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:6px; }
-.vp-bot{ align-self:flex-start; max-width:92%; background:var(--bubble); border:1px solid var(--bubble-line); border-radius:4px 16px 16px 16px; padding:8px 12px; font-size:var(--fs-bubble); color:var(--ink); line-height:1.5; }
-.vp-user{ align-self:flex-end; background:var(--user-bg); color:var(--user-fg); border-radius:16px 4px 16px 16px; padding:8px 12px; font-size:var(--fs-bubble); font-weight:600; }
-.vp-note{ font-size:var(--fs-small); color:var(--muted); }
 .vs-row-note{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:7px; }
 .vs-reset{ flex-shrink:0; min-height:36px; padding:0 11px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--muted); font-size:11.5px; font-weight:800; }
 .sheet-label{ font-size:12px; font-weight:800; color:var(--muted); margin-bottom:7px; }
@@ -1468,10 +1461,10 @@ function loadCfg(){
   return { greeting, welcome, disclaimer, flow, categories, finalLinks, visitorDefaults, realtime, links, hours, rules, faqs, ownerAuthor };
 }
 function sanitizeVisitorPrefs(p){
-  const out = { theme:'', fontSize:'' };
+  /* 글씨 크기 조정 메뉴 삭제: 예전 저장값의 fontSize는 읽지 않고 버리며, 화면 모드만 저장합니다 */
+  const out = { theme:'' };
   if(p && typeof p === 'object'){
     if(p.theme === 'light' || p.theme === 'dark' || p.theme === 'system') out.theme = p.theme;
-    if(['small','normal','large','xlarge'].indexOf(p.fontSize) >= 0) out.fontSize = p.fontSize;
   }
   return out;
 }
@@ -1519,7 +1512,7 @@ function saveVisitorPrefs(){
     return true;
   }catch(e){ return false; }
 }
-/* 방문자 설정 시트에서 글씨 크기·화면 모드를 바꿨을 때: 저장 직후 Pickle 미니앱이 페이지를 다시 불러와도
+/* 방문자 설정 시트에서 화면 모드를 바꿨을 때: 저장 직후 Pickle 미니앱이 페이지를 다시 불러와도
    바뀐 값과 설정 시트가 그대로 이어지도록, 고른 값을 sessionStorage에 함께 남기고 안내를 띄웁니다.
    (리로드가 없으면 잠시 뒤 플래그를 정리해 다음 방문 때 다시 뜨지 않게 합니다) */
 function rememberVisitorChoice(msg){
@@ -1723,7 +1716,17 @@ function showView(name, opts){
   lockScreen.hidden = name !== 'lock';
   adminScreen.hidden = name !== 'admin';
   updateTabbar();
-  if(name === 'chat'){ renderFeed(); updateComposer(); updateInputPlaceholder(); if(!focusConsumed) scrollBottom(); }
+  if(name === 'chat'){
+    if(opts && opts.pinTop){
+      /* 첫 화면(initView): 인사말 첫 줄이 sticky 헤더에 가리지 않도록 항상 맨 위에 고정합니다 */
+      focusMsgId = null;
+      renderFeed({ pinTop:true });
+      updateComposer(); updateInputPlaceholder();
+      chatPinTop();
+    } else {
+      renderFeed(); updateComposer(); updateInputPlaceholder(); if(!focusConsumed) scrollBottom();
+    }
+  }
   else if(name === 'admin'){ renderAdmin(); if(!(opts && opts.skipScrollReset)) setAdminScroll(0); }
   else if(name === 'lock'){
     $('lockError').textContent = '';
@@ -1744,27 +1747,23 @@ function updateTabbar(){
 }
 
 /* ============================================================
- * 5. 방문자 화면 설정 (주간/야간 · 글씨 크기)
+ * 5. 방문자 화면 설정 (주간/야간)
  * ============================================================ */
 function effectiveThemePref(){
   if(visitorPrefs.theme === 'light' || visitorPrefs.theme === 'dark' || visitorPrefs.theme === 'system') return visitorPrefs.theme;
   return (cfg.visitorDefaults && cfg.visitorDefaults.theme) || 'system';
 }
-function effectiveFontPref(){
-  return visitorPrefs.fontSize || (cfg.visitorDefaults && cfg.visitorDefaults.fontSize) || 'normal';
-}
 function applyVisitorPrefs(){
   const html = document.documentElement;
   const tp = effectiveThemePref();
   if(tp === 'light' || tp === 'dark') html.dataset.theme = tp; else html.removeAttribute('data-theme');
-  html.dataset.font = effectiveFontPref();
+  /* 글씨 크기 조정 메뉴 삭제: 예전 저장값(visitorPrefs·visitorDefaults의 fontSize)이 남아 있어도 무시하고 항상 보통(normal)으로 고정합니다 */
+  html.dataset.font = 'normal';
   if(view === 'chat') autoGrow();
 }
 function openVisitorSettings(keepScroll){
   const tp = effectiveThemePref();
-  const fp = effectiveFontPref();
   const isAuto = !(visitorPrefs.theme === 'light' || visitorPrefs.theme === 'dark');
-  const isFontAuto = !(visitorPrefs.fontSize === 'small' || visitorPrefs.fontSize === 'normal' || visitorPrefs.fontSize === 'large' || visitorPrefs.fontSize === 'xlarge');
   const prevScroll = keepScroll ? sheetBody.scrollTop : 0;
   openSheet('설정', `
     <div class="vs-sec">
@@ -1778,25 +1777,7 @@ function openVisitorSettings(keepScroll){
         ${!isAuto ? '<button type="button" class="vs-reset" data-reset-theme="1">기기 설정 따르기</button>' : ''}
       </div>
     </div>
-    <div class="vs-sec">
-      <div class="sheet-label">글씨 크기</div>
-      <div class="seg seg-4" role="group" aria-label="글씨 크기">
-        <button type="button" data-set-font="small" class="${fp === 'small' ? 'on' : ''}" aria-pressed="${fp === 'small'}">작게</button>
-        <button type="button" data-set-font="normal" class="${fp === 'normal' ? 'on' : ''}" aria-pressed="${fp === 'normal'}">보통</button>
-        <button type="button" data-set-font="large" class="${fp === 'large' ? 'on' : ''}" aria-pressed="${fp === 'large'}">크게</button>
-        <button type="button" data-set-font="xlarge" class="${fp === 'xlarge' ? 'on' : ''}" aria-pressed="${fp === 'xlarge'}">아주 크게</button>
-      </div>
-      <div class="vs-row-note">
-        <span class="sheet-note" style="padding:0">${isFontAuto ? '지금은 관리자 기본 글씨 크기를 따르고 있습니다.' : '선택한 글씨 크기가 이 기기에 저장됩니다.'}</span>
-        ${!isFontAuto ? '<button type="button" class="vs-reset" data-reset-font="1">기본 글씨 크기 따르기</button>' : ''}
-      </div>
-      <div class="vs-preview" aria-hidden="true">
-        <div class="vp-bot">안녕하세요. 이 크기로 답변 말풍선이 보입니다.</div>
-        <div class="vp-user">선택하신 글씨 크기입니다.</div>
-        <div class="vp-note">입력창·버튼 글씨도 함께 바뀝니다.</div>
-      </div>
-    </div>
-    <div class="sheet-note">설정은 이 기기에 저장되며, 대화창 말풍선·입력창·버튼에 바로 반영됩니다.</div>
+    <div class="sheet-note">선택한 화면 모드는 이 기기에 저장되며, 바로 반영됩니다.</div>
   `);
   if(keepScroll){ try{ sheetBody.scrollTop = prevScroll; }catch(e){} }
 }
@@ -1820,12 +1801,28 @@ function chatScrollTo(y, smooth){
 function chatDocBottom(){
   try{ return Math.max(document.documentElement.scrollHeight || 0, document.body.scrollHeight || 0); }catch(e){ return 0; }
 }
+/* 첫 화면(첫 진입 · 새 대화 직후)에는 맨 아래로 내리지 않고 항상 맨 위(인사말 첫 줄)에 고정합니다.
+   레이아웃이 한두 프레임 뒤에 자리 잡아도 다시 0으로 맞추고, 뒤이어 사용자가 버튼·전송으로
+   새 말풍선을 띄우면(scrollBottom/scrollToMsgTop) 예약된 맨 위 고정은 취소됩니다. */
+let chatTopPinSeq = 0;
+function cancelChatTopPin(){ chatTopPinSeq++; }
+function chatPinTop(){
+  const seq = ++chatTopPinSeq;
+  try{ chatScrollTo(0, false); }catch(e){}
+  requestAnimationFrame(()=>{
+    if(seq !== chatTopPinSeq) return;
+    try{ chatScrollTo(0, false); }catch(e){}
+    requestAnimationFrame(()=>{ if(seq !== chatTopPinSeq) return; try{ chatScrollTo(0, false); }catch(e){} });
+  });
+}
 function scrollBottom(){
+  cancelChatTopPin();
   requestAnimationFrame(()=>{ try{ chatScrollTo(chatDocBottom(), false); }catch(e){} });
 }
 /* 새 AI 답변은 맨 아래가 아니라 말풍선의 맨 윗부분이 화면에 보이도록 스크롤합니다.
    sticky 헤더(.chat-top) 높이만큼 빼서 헤더에 가리지 않게 문서 스크롤 위치를 계산합니다. */
 function scrollToMsgTop(mid){
+  cancelChatTopPin();
   requestAnimationFrame(()=>{
     try{
       const el = Array.from(feed.querySelectorAll('.msg')).find(x=>x.dataset.mid === mid);
@@ -2161,18 +2158,19 @@ function userNode(m){
   return wrap;
 }
 
-function renderFeed(){
+function renderFeed(opts){
+  opts = opts || {};
   const keepTop = chatScrollTop();
   returnStaticAnchors();
   feed.innerHTML = '';
   session.messages.forEach(m => feed.appendChild(m.role === 'user' ? userNode(m) : (m.role === 'owner' ? ownerNode(m) : botNode(m))));
   if(typing) feed.appendChild(botNode({ typing:true, time:Date.now() }));
   if(view === 'chat'){
-    if(focusMsgId){ const fid = focusMsgId; focusMsgId = null; focusConsumed = true; scrollToMsgTop(fid); }
+    if(opts.pinTop){ focusMsgId = null; focusConsumed = false; chatPinTop(); }
+    else if(focusMsgId){ const fid = focusMsgId; focusMsgId = null; focusConsumed = true; scrollToMsgTop(fid); }
     else { focusConsumed = false; scrollBottom(); }
   } else { try{ chatScrollTo(keepTop, false); }catch(e){} }
 }
-
 /* ============================================================
  * 7. 8단계 대화 상태 머신
  * ============================================================ */
@@ -2213,7 +2211,10 @@ function newChat(opts){
   addBot(cfg.greeting + (cfg.welcome ? '\n\n' + cfg.welcome : ''), { kind:'welcome' });
   addBot(f.q1, { kind:'catq', choices: cfg.categories.map(c=>({ kind:'cat', value:c.id, label:c.name })) });
   saveSession();
-  renderFeed(); scrollBottom(); updateComposer(); updateInputPlaceholder();
+  /* 새 대화 직후에는 절대 맨 아래(scrollBottom)로 내리지 않고 인사말 첫 줄이 보이는 맨 위에 고정합니다 */
+  const pinTop = (view === 'chat');
+  renderFeed({ pinTop: pinTop }); updateComposer(); updateInputPlaceholder();
+  if(pinTop) chatPinTop();
   if(!opts.silent) toast('새 문의를 시작했습니다');
 }
 
@@ -3573,10 +3574,6 @@ sheetBody.addEventListener('click', e=>{
   if(th){ if(visitorPrefs.theme !== th.dataset.setTheme){ visitorPrefs.theme = th.dataset.setTheme; rememberVisitorChoice('화면 모드가 저장되었습니다.'); saveVisitorPrefs(); applyVisitorPrefs(); } openVisitorSettings(true); return; }
   const rst = e.target.closest('[data-reset-theme]');
   if(rst){ if(visitorPrefs.theme !== ''){ visitorPrefs.theme = ''; rememberVisitorChoice('화면 모드를 기기 설정으로 되돌렸습니다.'); saveVisitorPrefs(); applyVisitorPrefs(); } openVisitorSettings(true); return; }
-  const fnt = e.target.closest('[data-set-font]');
-  if(fnt){ if(visitorPrefs.fontSize !== fnt.dataset.setFont){ visitorPrefs.fontSize = fnt.dataset.setFont; rememberVisitorChoice('글씨 크기가 저장되었습니다.'); saveVisitorPrefs(); applyVisitorPrefs(); } openVisitorSettings(true); return; }
-  const rsf = e.target.closest('[data-reset-font]');
-  if(rsf){ if(visitorPrefs.fontSize !== ''){ visitorPrefs.fontSize = ''; rememberVisitorChoice('기본 글씨 크기로 되돌렸습니다.'); saveVisitorPrefs(); applyVisitorPrefs(); } openVisitorSettings(true); return; }
 });
 $('sheetClose').addEventListener('click', closeSheet);
 overlay.addEventListener('click', e=>{ if(e.target === overlay) closeSheet(); });
@@ -3789,14 +3786,15 @@ if(!session){ newChat({ silent:true }); }
     setAdminScroll(restoreScroll);
     requestAnimationFrame(()=>{ try{ setAdminScroll(restoreScroll); }catch(e){} });
   } else {
-    showView('chat');
+    /* 첫 화면: 고정 인사말 첫 줄부터 질문1 선택 버튼까지 위쪽이 1px도 잘리지 않게 항상 맨 위에 고정합니다 */
+    showView('chat', { pinTop:true });
   }
 })();
 try{
   const fl = sessionStorage.getItem(SESS_FLASH);
   if(fl){ sessionStorage.removeItem(SESS_FLASH); setTimeout(()=>toast(fl), 120); }
 }catch(e){}
-/* 글씨 크기·화면 모드를 바꿔 미니앱이 페이지를 다시 불러온 경우, 바뀐 설정 시트를 그대로 이어서 보여 줍니다 */
+/* 화면 모드를 바꿔 미니앱이 페이지를 다시 불러온 경우, 바뀐 설정 시트를 그대로 이어서 보여 줍니다 */
 try{
   if(sessionStorage.getItem(SESS_VS_OPEN) === '1' && view === 'chat'){
     sessionStorage.removeItem(SESS_VS_OPEN);
@@ -3804,7 +3802,7 @@ try{
   }
 }catch(e){}
 if(session && session.pending){
-  busy = true; renderFeed(); updateComposer();
+  busy = true; renderFeed({ pinTop:true }); updateComposer();
   scheduleAnswer(session.pending.n, session.pending.text);
 }
 document.addEventListener('visibilitychange', ()=>{
