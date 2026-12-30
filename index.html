@@ -363,6 +363,16 @@ html.is-chat .chat-bottom{ position:sticky; bottom:0; z-index:30; background:var
 
 .admin-tabs{ gap:4px; padding:8px 8px; -webkit-overflow-scrolling:touch; }
 .atab{ padding:0 8px; font-size:12px; letter-spacing:-.03em; }
+/* 관리자 상단 빠른 액션: 🔗 링크 복사 · 🌐 크롬으로 열기 (좁은 화면에서도 한 줄, 터치 44px) */
+.admin-quickbar{ flex-shrink:0; display:flex; gap:6px; padding:8px 10px; border-bottom:1px solid var(--line); background:var(--bg); }
+.admin-quickbar .qb-btn{
+  flex:1 1 0; min-width:0; min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  padding:0 8px; border-radius:12px; border:1px solid var(--orange-border); background:var(--orange-soft); color:var(--orange-deep);
+  font-size:13px; font-weight:800; letter-spacing:-.03em; white-space:nowrap; text-decoration:none; line-height:1.2;
+  transition:transform .08s;
+}
+.admin-quickbar .qb-btn:active{ transform:scale(.97); }
+@media (max-width:359px){ .admin-quickbar{ padding:8px 8px; gap:5px; } .admin-quickbar .qb-btn{ font-size:12.5px; padding:0 6px; } }
 /* 상담 · 개입 탭 */
 .iv-card{ border:1px solid var(--line); border-radius:16px; background:var(--surface); padding:12px 13px; margin-bottom:10px; box-shadow:var(--shadow); }
 .iv-head{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
@@ -655,6 +665,10 @@ input:focus, textarea:focus, select:focus{ border-color:var(--orange); box-shado
       </div>
     </header>
     <div class="admin-banner"><b>관리자 모드</b> · 수정 내용은 입력 즉시 저장되며, 새 대화부터 대화창에 반영됩니다. 비밀번호는 SHA-256 해시로만 검증합니다.</div>
+    <div class="admin-quickbar" role="group" aria-label="빠른 작업">
+      <button type="button" class="qb-btn" id="btnCopyJbotUrl" aria-label="J봇 주소 링크 복사">🔗 링크 복사</button>
+      <a class="qb-btn" id="linkOpenChrome" href="https://javs6572-dot.github.io/javs-ai/?v=20261230-qb1" target="_blank" rel="noopener">🌐 크롬으로 열기</a>
+    </div>
     <nav class="admin-tabs" role="tablist" aria-label="관리자 탭">
       <button type="button" class="atab active" data-tab="tabFlow" role="tab" aria-selected="true">인사말 · 흐름</button>
       <button type="button" class="atab" data-tab="tabCategories" role="tab" aria-selected="false">분류 · 제품</button>
@@ -952,6 +966,12 @@ input:focus, textarea:focus, select:focus{ border-color:var(--orange); box-shado
  * 0. 상수 · 기본값
  * ============================================================ */
 const PREFIX = 'javsaiChat.v1.';
+/* J봇 공개 주소 · 빌드 버전.
+   배포할 때마다 APP_BUILD_VERSION과 #linkOpenChrome href의 ?v= 값만 갱신하면
+   관리자 상단 '🔗 링크 복사'·'🌐 크롬으로 열기' 주소가 최신 버전으로 자동 동기화됩니다(크롬 캐시 우회). */
+const APP_BUILD_VERSION = '20261230-qb1';
+const PUBLIC_JBOT_BASE = 'https://javs6572-dot.github.io/javs-ai/';
+const PUBLIC_JBOT_URL = PUBLIC_JBOT_BASE + '?v=' + encodeURIComponent(APP_BUILD_VERSION);
 const SESS_UNLOCKED = 'javsaiChat.session.unlocked';
 const SESS_KEY = 'javsaiChat.session.v1';
 /* 저장(localStorage 쓰기)으로 인한 자동 리로드 직후에만 관리자 화면·탭·스크롤을 되돌리기 위한 일회성 표시.
@@ -3614,6 +3634,38 @@ $('btnNewChat').addEventListener('click', ()=>newChat());
 $('btnVisitorSettings').addEventListener('click', ()=>openVisitorSettings(false));
 $('btnBackChat').addEventListener('click', ()=>showView('chat'));
 $('btnLockAdmin').addEventListener('click', lockAdmin);
+
+/* 관리자 상단 '링크 복사': navigator.clipboard.writeText 우선, 안 되면 execCommand('copy') 폴백 → 토스트 */
+/* 빠른 액션 주소는 상단 APP_BUILD_VERSION 기반 PUBLIC_JBOT_URL(?v= 포함) 하나만 씁니다. */
+$('linkOpenChrome').href = PUBLIC_JBOT_URL;
+function copyJbotUrlFallback(text){
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.left='-9999px'; ta.style.top='0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try{ ta.setSelectionRange(0, text.length); }catch(_e){}
+    const done = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return !!done;
+  }catch(e){ return false; }
+}
+function copyJbotUrl(){
+  const ok = ()=>{ toast('J봇 주소가 복사되었습니다.'); };
+  const fail = ()=>{
+    if(copyJbotUrlFallback(PUBLIC_JBOT_URL)){ ok(); return; }
+    toast('주소를 복사하지 못했습니다.');
+    openSheet('주소 복사', `<p class="cf-text" style="word-break:break-all;-webkit-user-select:text;user-select:text">${esc(PUBLIC_JBOT_URL)}</p><p class="sheet-note">위 주소를 길게 눌러 복사한 뒤 브라우저 주소창에 붙여넣어 주세요.</p>`);
+  };
+  try{
+    if(navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
+      navigator.clipboard.writeText(PUBLIC_JBOT_URL).then(ok, fail);
+      return;
+    }
+  }catch(e){}
+  fail();
+}
+$('btnCopyJbotUrl').addEventListener('click', copyJbotUrl);
 document.addEventListener('click', e=>{
   const b = e.target.closest('#btnLockAdmin2');
   if(b) lockAdmin();
