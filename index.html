@@ -67,7 +67,7 @@ html[data-font="large"]{ --fs-bubble:17.5px; --fs-small:13px; --fs-chip:15px; --
 html[data-font="xlarge"]{ --fs-bubble:20px; --fs-small:14px; --fs-chip:17px; --fs-input:20px; --fs-btn:17.5px; --fs-row:18px; --fs-tab:12.5px; }
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 [hidden]{ display:none !important; }
-html,body{ margin:0; padding:0; height:100%; }
+html,body{ margin:0; padding:0; height:100%; overflow:hidden; overscroll-behavior:none; }
 body{
   background:var(--page); color:var(--ink);
   font-family:Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, -apple-system, sans-serif;
@@ -80,7 +80,7 @@ button{ cursor:pointer; }
   background:var(--bg); display:flex; flex-direction:column; overflow:hidden;
   box-shadow:0 0 0 1px rgba(0,0,0,.04);
 }
-.screen{ flex:1; min-height:0; display:flex; flex-direction:column; }
+.screen{ flex:1 1 0; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
 
 /* ---------- Chat header ---------- */
 .chat-top{
@@ -109,7 +109,7 @@ button{ cursor:pointer; }
 
 /* ---------- Feed ---------- */
 .feed{
-  flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+  flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y;
   padding:14px 12px 10px; display:flex; flex-direction:column; gap:12px; background:var(--bg);
 }
 .msg{ display:flex; max-width:100%; }
@@ -286,7 +286,7 @@ button{ cursor:pointer; }
 }
 .sub-title{ font-size:16px; font-weight:900; letter-spacing:-.02em; display:flex; align-items:center; gap:6px; }
 .sub-actions{ display:flex; gap:6px; align-items:center; }
-.sub-body{ flex:1; min-height:0; overflow-y:auto; padding:12px 12px 28px; }
+.sub-body{ flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; padding:12px 12px 28px; }
 .sub-body-inner{ max-width:720px; margin:0 auto; }
 .admin-banner{ flex-shrink:0; background:var(--orange-soft); color:var(--orange-deep); font-size:11.5px; line-height:1.45; padding:7px 13px; border-bottom:1px solid var(--orange-border); }
 .admin-banner b{ font-weight:800; }
@@ -413,7 +413,7 @@ input:focus, textarea:focus, select:focus{ border-color:var(--orange); box-shado
 .sheet-label{ font-size:12px; font-weight:800; color:var(--muted); margin-bottom:7px; }
 
 /* Lock screen */
-.lock-wrap{ flex:1; min-height:0; overflow-y:auto; display:flex; align-items:center; justify-content:center; padding:24px 18px calc(24px + env(safe-area-inset-bottom)); }
+.lock-wrap{ flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; display:flex; align-items:center; justify-content:center; padding:24px 18px calc(24px + env(safe-area-inset-bottom)); }
 .lock-card{ width:100%; max-width:380px; background:var(--surface); border:1px solid var(--line); border-radius:22px; padding:26px 20px 20px; box-shadow:0 8px 28px rgba(20,20,20,.12); text-align:center; }
 .lock-ico{ width:64px; height:64px; margin:0 auto 12px; border-radius:20px; background:var(--orange-soft); border:1px solid var(--orange-border); display:grid; place-items:center; color:var(--orange-deep); }
 .lock-ico svg{ width:32px; height:32px; }
@@ -447,7 +447,7 @@ input:focus, textarea:focus, select:focus{ border-color:var(--orange); box-shado
 .sheet-head{ display:flex; align-items:center; justify-content:space-between; padding:8px 16px 6px; flex-shrink:0; }
 .sheet-head b{ font-size:15.5px; font-weight:900; }
 .sheet-close{ width:40px; height:40px; border-radius:50%; border:none; background:var(--bg); color:var(--ink); font-size:14px; font-weight:800; }
-.sheet-body{ overflow-y:auto; padding:2px 14px 16px; -webkit-overflow-scrolling:touch; }
+.sheet-body{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:2px 14px 16px; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
 .sheet-note{ font-size:12px; color:var(--muted); padding:8px 2px 4px; line-height:1.5; display:block; }
 .cf-body{ padding:6px 2px 14px; }
 .cf-text{ margin:0; font-size:13.5px; line-height:1.6; color:var(--ink); }
@@ -1436,7 +1436,15 @@ function loadVisitorPrefs(){
   if(['small','normal','large','xlarge'].indexOf(p.fontSize) >= 0) out.fontSize = p.fontSize;
   return out;
 }
-function saveVisitorPrefs(){ try{ localStorage.setItem(VISITOR_KEY, JSON.stringify(visitorPrefs)); }catch(e){} }
+function saveVisitorPrefs(){
+  try{
+    const v = JSON.stringify(visitorPrefs);
+    /* 같은 값이면 다시 쓰지 않습니다(불필요한 상태 동기화·화면 새로고침 방지) */
+    if(localStorage.getItem(VISITOR_KEY) === v) return false;
+    localStorage.setItem(VISITOR_KEY, v);
+    return true;
+  }catch(e){ return false; }
+}
 
 function newSessionSid(){ return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
 function blankSession(){
@@ -1591,7 +1599,7 @@ function isAdminUnlocked(){
 /* ============================================================
  * 4. 화면 전환
  * ============================================================ */
-function showView(name){
+function showView(name, opts){
   view = name;
   document.body.dataset.view = name;
   chatScreen.hidden = name !== 'chat';
@@ -1607,7 +1615,7 @@ function showView(name){
     setTimeout(()=>{ try{ $('lockInput').focus(); }catch(e){} }, 60);
   }
   if(name === 'chat'){ ensureOwnerPoll(); } else { stopOwnerPoll(); }
-  saveViewState();
+  if(!(opts && opts.skipSaveState)) saveViewState();
 }
 function updateTabbar(){
   const c = $('tabChat'), a = $('tabAdmin');
@@ -1635,10 +1643,12 @@ function applyVisitorPrefs(){
   if(tp === 'light' || tp === 'dark') html.dataset.theme = tp; else html.removeAttribute('data-theme');
   html.dataset.font = effectiveFontPref();
 }
-function openVisitorSettings(){
+function openVisitorSettings(keepScroll){
   const tp = effectiveThemePref();
   const fp = effectiveFontPref();
   const isAuto = !(visitorPrefs.theme === 'light' || visitorPrefs.theme === 'dark');
+  const isFontAuto = !(visitorPrefs.fontSize === 'small' || visitorPrefs.fontSize === 'normal' || visitorPrefs.fontSize === 'large' || visitorPrefs.fontSize === 'xlarge');
+  const prevScroll = keepScroll ? sheetBody.scrollTop : 0;
   openSheet('설정', `
     <div class="vs-sec">
       <div class="sheet-label">화면 모드</div>
@@ -1659,6 +1669,10 @@ function openVisitorSettings(){
         <button type="button" data-set-font="large" class="${fp === 'large' ? 'on' : ''}" aria-pressed="${fp === 'large'}">크게</button>
         <button type="button" data-set-font="xlarge" class="${fp === 'xlarge' ? 'on' : ''}" aria-pressed="${fp === 'xlarge'}">아주 크게</button>
       </div>
+      <div class="vs-row-note">
+        <span class="sheet-note" style="padding:0">${isFontAuto ? '지금은 관리자 기본 글씨 크기를 따르고 있습니다.' : '선택한 글씨 크기가 이 기기에 저장됩니다.'}</span>
+        ${!isFontAuto ? '<button type="button" class="vs-reset" data-reset-font="1">기본 글씨 크기 따르기</button>' : ''}
+      </div>
       <div class="vs-preview" aria-hidden="true">
         <div class="vp-bot">안녕하세요. 이 크기로 답변 말풍선이 보입니다.</div>
         <div class="vp-user">선택하신 글씨 크기입니다.</div>
@@ -1667,6 +1681,7 @@ function openVisitorSettings(){
     </div>
     <div class="sheet-note">설정은 이 기기에 저장되며, 대화창 말풍선·입력창·버튼에 바로 반영됩니다.</div>
   `);
+  if(keepScroll){ try{ sheetBody.scrollTop = prevScroll; }catch(e){} }
 }
 
 /* ============================================================
@@ -3164,7 +3179,7 @@ function renderTabSettings(){
   ${fl}
   <div class="card">
     <h3>방문자 기본 화면 · 글씨 크기</h3>
-    <p class="hint" style="margin:0 0 8px">방문자가 설정을 따로 고르지 않았을 때 적용되는 기본값입니다.</p>
+    <p class="hint" style="margin:0 0 8px">방문자가 설정을 따로 고르지 않았을 때 적용되는 기본값입니다. 여기서 바꾸면 이 기기에 저장된 방문자 선택도 지워지고 새 기본값이 바로 적용됩니다.</p>
     <div class="field"><label>기본 화면 모드</label>
       <div class="seg" role="group" aria-label="기본 화면 모드">
         <button type="button" data-vd-theme="system" class="${vd.theme === 'system' ? 'on' : ''}">기기 설정</button>
@@ -3355,7 +3370,7 @@ $('btnBrand').addEventListener('click', ()=>{ if(view !== 'chat') showView('chat
 $('tabChat').addEventListener('click', ()=>showView('chat'));
 $('tabAdmin').addEventListener('click', openAdminGate);
 $('btnNewChat').addEventListener('click', ()=>newChat());
-$('btnVisitorSettings').addEventListener('click', openVisitorSettings);
+$('btnVisitorSettings').addEventListener('click', ()=>openVisitorSettings(false));
 $('btnBackChat').addEventListener('click', ()=>showView('chat'));
 $('btnLockAdmin').addEventListener('click', lockAdmin);
 document.addEventListener('click', e=>{
@@ -3394,11 +3409,13 @@ sheetBody.addEventListener('click', e=>{
   if(okBtn){ const fn = pendingConfirm; pendingConfirm = null; closeSheet(); if(fn) fn(); return; }
   if(e.target.closest('[data-confirm-cancel]')){ pendingConfirm = null; closeSheet(); return; }
   const th = e.target.closest('[data-set-theme]');
-  if(th){ visitorPrefs.theme = th.dataset.setTheme; saveVisitorPrefs(); applyVisitorPrefs(); openVisitorSettings(); return; }
+  if(th){ if(visitorPrefs.theme !== th.dataset.setTheme){ visitorPrefs.theme = th.dataset.setTheme; saveVisitorPrefs(); applyVisitorPrefs(); } openVisitorSettings(true); return; }
   const rst = e.target.closest('[data-reset-theme]');
-  if(rst){ visitorPrefs.theme = ''; saveVisitorPrefs(); applyVisitorPrefs(); openVisitorSettings(); return; }
+  if(rst){ if(visitorPrefs.theme !== ''){ visitorPrefs.theme = ''; saveVisitorPrefs(); applyVisitorPrefs(); } openVisitorSettings(true); return; }
   const fnt = e.target.closest('[data-set-font]');
-  if(fnt){ visitorPrefs.fontSize = fnt.dataset.setFont; saveVisitorPrefs(); applyVisitorPrefs(); openVisitorSettings(); return; }
+  if(fnt){ if(visitorPrefs.fontSize !== fnt.dataset.setFont){ visitorPrefs.fontSize = fnt.dataset.setFont; saveVisitorPrefs(); applyVisitorPrefs(); } openVisitorSettings(true); return; }
+  const rsf = e.target.closest('[data-reset-font]');
+  if(rsf){ if(visitorPrefs.fontSize !== ''){ visitorPrefs.fontSize = ''; saveVisitorPrefs(); applyVisitorPrefs(); } openVisitorSettings(true); return; }
 });
 $('sheetClose').addEventListener('click', closeSheet);
 overlay.addEventListener('click', e=>{ if(e.target === overlay) closeSheet(); });
@@ -3503,9 +3520,23 @@ adminBody.addEventListener('toggle', e=>{
 
 adminBody.addEventListener('click', e=>{
   const vdt = e.target.closest('[data-vd-theme]');
-  if(vdt){ cfg.visitorDefaults.theme = vdt.dataset.vdTheme; persist('visitorDefaults'); applyVisitorPrefs(); renderTabSettings(); autosizeAdminTextareas(); return; }
+  if(vdt){
+    const st = adminBody.scrollTop;
+    cfg.visitorDefaults.theme = vdt.dataset.vdTheme; persist('visitorDefaults');
+    /* 기본 화면 모드를 바꾸면 이 기기에 저장된 방문자 선택은 지우고 새 기본값을 바로 적용합니다 */
+    if(visitorPrefs.theme){ visitorPrefs.theme = ''; saveVisitorPrefs(); }
+    applyVisitorPrefs(); renderTabSettings(); autosizeAdminTextareas();
+    adminBody.scrollTop = st; saveViewState(); return;
+  }
   const vdf = e.target.closest('[data-vd-font]');
-  if(vdf){ cfg.visitorDefaults.fontSize = vdf.dataset.vdFont; persist('visitorDefaults'); applyVisitorPrefs(); renderTabSettings(); autosizeAdminTextareas(); return; }
+  if(vdf){
+    const st = adminBody.scrollTop;
+    cfg.visitorDefaults.fontSize = vdf.dataset.vdFont; persist('visitorDefaults');
+    /* 기본 글씨 크기를 바꾸면 이 기기에 저장된 방문자 글씨 크기 선택은 지우고 새 기본값을 바로 보여 줍니다 */
+    if(visitorPrefs.fontSize){ visitorPrefs.fontSize = ''; saveVisitorPrefs(); }
+    applyVisitorPrefs(); renderTabSettings(); autosizeAdminTextareas();
+    adminBody.scrollTop = st; saveViewState(); return;
+  }
 
   const btn = e.target.closest('button[data-act]'); if(!btn) return;
   const act = btn.dataset.act;
@@ -3618,11 +3649,15 @@ if(!session){ newChat({ silent:true }); }
   } else if(saved && saved.view === 'lock'){
     target = 'lock';
   }
-  if(target === 'admin' && restoreScroll > 0){
-    adminBody.scrollTop = restoreScroll;
-    showView('admin');
-    adminBody.scrollTop = restoreScroll;
-    requestAnimationFrame(()=>{ try{ adminBody.scrollTop = restoreScroll; saveViewState(); }catch(e){} });
+  if(target === 'admin'){
+    /* 관리자 화면을 먼저 그린 뒤(그리는 동안 저장된 스크롤 값을 0으로 덮지 않도록 skipSaveState) 한 번 더 복원합니다 */
+    showView('admin', { skipSaveState:true });
+    if(restoreScroll > 0){
+      adminBody.scrollTop = restoreScroll;
+      requestAnimationFrame(()=>{ try{ adminBody.scrollTop = restoreScroll; }catch(e){} saveViewState(); });
+    } else {
+      saveViewState();
+    }
   } else {
     showView(target);
   }
