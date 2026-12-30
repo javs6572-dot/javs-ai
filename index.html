@@ -29,7 +29,7 @@
   --input-bg:#FFFFFF;
   --danger:#C62828; --ok:#1B7F3B;
   --shadow:0 1px 2px rgba(20,20,20,.07);
-  --fs-bubble:15px; --fs-small:11.5px; --fs-chip:13px; --fs-input:16px; --fs-btn:13.5px; --fs-row:14.5px; --fs-tab:10.5px;
+  --fs-bubble:15px; --fs-small:11.5px; --fs-chip:13px; --fs-input:16px; --fs-ph:14px; --fs-btn:13.5px; --fs-row:14.5px; --fs-tab:10.5px;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
@@ -62,9 +62,9 @@
   --shadow:0 1px 2px rgba(0,0,0,.35);
   color-scheme:dark;
 }
-html[data-font="small"]{ --fs-bubble:13.5px; --fs-small:10.5px; --fs-chip:12px; --fs-input:14.5px; --fs-btn:12.5px; --fs-row:13.5px; --fs-tab:9.5px; }
-html[data-font="large"]{ --fs-bubble:17.5px; --fs-small:13px; --fs-chip:15px; --fs-input:18px; --fs-btn:15.5px; --fs-row:16px; --fs-tab:11.5px; }
-html[data-font="xlarge"]{ --fs-bubble:20px; --fs-small:14px; --fs-chip:17px; --fs-input:20px; --fs-btn:17.5px; --fs-row:18px; --fs-tab:12.5px; }
+html[data-font="small"]{ --fs-bubble:13.5px; --fs-small:10.5px; --fs-chip:12px; --fs-input:14.5px; --fs-ph:12.5px; --fs-btn:12.5px; --fs-row:13.5px; --fs-tab:9.5px; }
+html[data-font="large"]{ --fs-bubble:17.5px; --fs-small:13px; --fs-chip:15px; --fs-input:18px; --fs-ph:16px; --fs-btn:15.5px; --fs-row:16px; --fs-tab:11.5px; }
+html[data-font="xlarge"]{ --fs-bubble:20px; --fs-small:14px; --fs-chip:17px; --fs-input:20px; --fs-ph:18px; --fs-btn:17.5px; --fs-row:18px; --fs-tab:12.5px; }
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 [hidden]{ display:none !important; }
 html,body{ margin:0; padding:0; height:100%; overflow:hidden; overscroll-behavior:none; }
@@ -250,8 +250,9 @@ button{ cursor:pointer; }
 #msgInput{
   width:100%; border:none; outline:none; resize:none; background:transparent; color:var(--ink); font-size:var(--fs-input);
   line-height:1.45; max-height:120px; padding:4px 0; margin:0; overflow-y:auto; display:block;
+  min-height:44px; box-sizing:border-box;
 }
-#msgInput::placeholder{ color:var(--muted); opacity:.75; font-size:calc(var(--fs-input) - 2px); }
+#msgInput::placeholder{ color:var(--muted); opacity:.75; font-size:var(--fs-ph); }
 .send-btn{
   width:44px; height:44px; flex:0 0 44px; border-radius:50%; border:none; display:grid; place-items:center;
   background:var(--charcoal); color:#fff; transition:transform .08s, background .15s;
@@ -1642,6 +1643,7 @@ function applyVisitorPrefs(){
   const tp = effectiveThemePref();
   if(tp === 'light' || tp === 'dark') html.dataset.theme = tp; else html.removeAttribute('data-theme');
   html.dataset.font = effectiveFontPref();
+  if(view === 'chat') autoGrow();
 }
 function openVisitorSettings(keepScroll){
   const tp = effectiveThemePref();
@@ -1716,6 +1718,7 @@ const STEP_PLACEHOLDER = {
 };
 function updateInputPlaceholder(){
   msgInput.placeholder = STEP_PLACEHOLDER[session.step] || '무엇이든 물어보세요';
+  autoGrow();
 }
 function updateComposer(){
   const has = msgInput.value.trim().length > 0 || pendingAttachments.length > 0;
@@ -1723,10 +1726,47 @@ function updateComposer(){
   btnSend.disabled = !has || blocked;
   btnSend.classList.toggle('ready', has && !blocked);
 }
+/* placeholder는 값이 없을 때만 보이고, 여러 줄로 줄바꿈되면 textarea의 scrollHeight에는 잡히지 않아 아래가 잘립니다.
+   같은 글꼴·크기·줄높이의 숨은 상자로 placeholder가 차지할 높이를 재어 입력창을 그만큼 키웁니다. */
+let _phMirror = null;
+function placeholderNeededHeight(){
+  if(!msgInput.placeholder) return 0;
+  if(!_phMirror){
+    _phMirror = document.createElement('div');
+    _phMirror.setAttribute('aria-hidden','true');
+    _phMirror.style.cssText = 'position:fixed; left:-9999px; top:0; visibility:hidden; pointer-events:none; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; box-sizing:border-box;';
+    document.body.appendChild(_phMirror);
+  }
+  const cs = getComputedStyle(msgInput);
+  const m = _phMirror;
+  m.style.width = msgInput.clientWidth + 'px';
+  m.style.fontFamily = cs.fontFamily;
+  m.style.fontWeight = cs.fontWeight;
+  m.style.fontStyle = cs.fontStyle;
+  m.style.letterSpacing = cs.letterSpacing;
+  m.style.lineHeight = cs.lineHeight;
+  m.style.fontSize = getComputedStyle(document.documentElement).getPropertyValue('--fs-ph').trim() || cs.fontSize;
+  m.style.paddingTop = cs.paddingTop;
+  m.style.paddingBottom = cs.paddingBottom;
+  m.style.paddingLeft = '0px';
+  m.style.paddingRight = '0px';
+  m.textContent = msgInput.placeholder;
+  return Math.ceil(m.getBoundingClientRect().height);
+}
 function autoGrow(){
+  if(!msgInput || view !== 'chat') return;
+  const MAXH = 120;
+  msgInput.style.maxHeight = MAXH + 'px';
   msgInput.style.height = 'auto';
-  const h = Math.min(msgInput.scrollHeight, 120);
-  msgInput.style.height = Math.max(h, 28) + 'px';
+  if(!msgInput.value){
+    /* 빈 입력창: 긴 placeholder가 여러 줄로 줄바꿈되어도 잘리지 않게 그 높이만큼 엽니다 */
+    const phH = placeholderNeededHeight();
+    if(phH > MAXH) msgInput.style.maxHeight = phH + 'px';
+    msgInput.style.height = Math.max(phH, 44) + 'px';
+    return;
+  }
+  const h = Math.min(msgInput.scrollHeight, MAXH);
+  msgInput.style.height = Math.max(h, 44) + 'px';
 }
 
 /* ------------------------------------------------------------
@@ -3379,6 +3419,7 @@ document.addEventListener('click', e=>{
 });
 
 msgInput.addEventListener('input', ()=>{ autoGrow(); updateComposer(); });
+window.addEventListener('resize', ()=>{ if(view === 'chat') autoGrow(); });
 msgInput.addEventListener('keydown', e=>{
   if(e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); if(!btnSend.disabled) sendFromInput(); }
 });
